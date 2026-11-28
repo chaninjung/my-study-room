@@ -126,6 +126,12 @@ PERSONAL_EXAM_MEDIA = {
     "oral-instruction-2.m4a": "audio/mp4",
     "oral-instruction-1.m4a": "audio/mp4",
     "oral-introduction.m4a": "audio/mp4",
+    "oral-restaurant.mp3": "audio/mpeg",
+    "oral-cafe.mp3": "audio/mpeg",
+    "oral-instruction-3.mp3": "audio/mpeg",
+    "oral-instruction-2.mp3": "audio/mpeg",
+    "oral-instruction-1.mp3": "audio/mpeg",
+    "oral-introduction.mp3": "audio/mpeg",
     "oral-messy-room.png": "image/png",
 }
 
