@@ -5807,8 +5807,9 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
         (LANG === "ko" ? "시험 시작" : "Start test") + '</button></div></div></section>';
   }
 
-  function hungarianAudioHtml(section) {
-    const items = section.audios || (section.audio ? [section.audio] : []);
+  function hungarianAudioHtml(section, question) {
+    const items = (question && question.audios) ||
+      section.audios || (section.audio ? [section.audio] : []);
     return items.map(function (item) {
       return '<div class="hunExamAudio"><b>' + esc(label(item.label || {
         ko: "듣기",
@@ -5852,7 +5853,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
       section.questions.length + '</div></div></aside>' +
       '<main class="panel hunPracticeMain"><div class="qHead"><span class="qNum">Q: ' +
       (session.index + 1) + '</span><span class="tag">' + esc(item.id) + '</span><span class="grow"></span></div>' +
-      '<div class="panelBody">' + oralNote + hungarianAudioHtml(section) + passage + image +
+      '<div class="panelBody">' + oralNote + hungarianAudioHtml(section, item) + passage + image +
       '<div class="hunPracticePrompt">' + esc(item.prompt) + '</div>' +
       '<textarea class="hunPracticeInput" data-hunresponse placeholder="' +
       esc(LANG === "ko" ? "여기에 답안을 작성하세요." : "Write your answer here.") + '">' +
