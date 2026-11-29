@@ -117,6 +117,7 @@ MAX_EXAM_MEDIA_BYTES = 15_000_000
 EXAM_COURSES = {"dnd", "ids", "pai", "hungarian", "aihe"}
 PERSONAL_EXAM_MEDIA = {
     "reading-3a.mp3": "audio/mpeg",
+    "written-writing-model.wav": "audio/wav",
     "listening-1a.mp3": "audio/mpeg",
     "listening-1b.mp3": "audio/mpeg",
     "listening-1b.png": "image/png",
