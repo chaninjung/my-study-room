@@ -1167,6 +1167,12 @@ details.more .rowGrid{border-top:1px solid var(--border)}
 .hunPracticeMain,.hunPracticeSide{min-width:0}
 .hunPracticePrompt{white-space:pre-wrap;line-height:1.75;font-size:16px;margin:14px 0}
 .hunPracticeInput{display:block;width:100%;min-height:220px;resize:vertical;padding:14px;border:1px solid var(--border);border-radius:var(--r-sm);font:inherit;line-height:1.6}
+.hunQuestionParts{display:grid;gap:12px}
+.hunQuestionPart{padding:14px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface-2);line-height:1.6}
+.hunQuestionOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.hunQuestionOption{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-sm);background:#fff;cursor:pointer}
+.hunQuestionOption:has(input:checked){border-color:var(--primary);background:var(--primary-soft)}
+.hunQuestionPart .hunPracticeInput{min-height:86px;margin-top:10px;background:#fff}
 .hunPracticeModel{white-space:pre-wrap;line-height:1.65;padding:14px;border:1px solid var(--ok-border);border-radius:var(--r-sm);background:var(--ok-bg);color:#075c35}
 @media(max-width:860px){.hunPracticeWrap{grid-template-columns:1fr}.hunPracticeWrap>.side{display:none}}
 .hunExamList{display:grid;gap:12px}
@@ -5808,8 +5814,9 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
   }
 
   function hungarianAudioHtml(section, question) {
-    const items = (question && question.audios) ||
-      section.audios || (section.audio ? [section.audio] : []);
+    const items = section.id === "written"
+      ? ((question && question.audios) || [])
+      : ((question && question.audios) || section.audios || (section.audio ? [section.audio] : []));
     return items.map(function (item) {
       return '<div class="hunExamAudio"><b>' + esc(label(item.label || {
         ko: "듣기",
@@ -5819,6 +5826,46 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
         esc(LANG === "ko" ? "개인 비공개 음성을 불러오는 중…" : "Loading your private audio…") +
         '</div></div>';
     }).join("");
+  }
+
+  function hungarianPartResponses(session) {
+    const raw = session.responses[session.index] || "";
+    if (!raw || typeof raw !== "string" || raw.charAt(0) !== "{") return {};
+    try {
+      return JSON.parse(raw);
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function hungarianQuestionForm(item, session) {
+    if (item.type === "reading") return "";
+    if (!Array.isArray(item.parts) || !item.parts.length) {
+      return '<textarea class="hunPracticeInput" data-hunresponse rows="6" placeholder="' +
+        esc(LANG === "ko" ? "여기에 답안을 작성하세요." : "Write your answer here.") + '">' +
+        esc(session.responses[session.index] || "") + '</textarea>';
+    }
+    const responses = hungarianPartResponses(session);
+    return '<div class="hunQuestionParts">' + item.parts.map(function (part, partIndex) {
+      const partId = "hun-part-" + session.index + "-" + partIndex;
+      const value = responses[part.id] || "";
+      let control = "";
+      if (Array.isArray(part.options)) {
+        control = '<div class="hunQuestionOptions">' + part.options.map(function (option, optionIndex) {
+          return '<label class="hunQuestionOption">' +
+            '<input type="radio" name="' + partId + '" data-hunpart="' + esc(part.id) +
+            '" value="' + esc(option) + '"' + (value === option ? " checked" : "") + '>' +
+            '<span>' + esc(option) + '</span></label>';
+        }).join("") + '</div>';
+      } else {
+        control = '<textarea class="hunPracticeInput" rows="2" data-hunpart="' +
+          esc(part.id) + '" placeholder="' +
+          esc(LANG === "ko" ? "답을 작성하세요." : "Write your answer.") + '">' +
+          esc(value) + '</textarea>';
+      }
+      return '<section class="hunQuestionPart"><div><b>' + esc(part.id + ")") +
+        '</b> ' + esc(part.prompt) + '</div>' + control + '</section>';
+    }).join("") + '</div>';
   }
 
   function renderHungarianPractice(section) {
@@ -5855,9 +5902,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
       (session.index + 1) + '</span><span class="tag">' + esc(item.id) + '</span><span class="grow"></span></div>' +
       '<div class="panelBody">' + oralNote + hungarianAudioHtml(section, item) + passage + image +
       '<div class="hunPracticePrompt">' + esc(item.prompt) + '</div>' +
-      '<textarea class="hunPracticeInput" data-hunresponse placeholder="' +
-      esc(LANG === "ko" ? "여기에 답안을 작성하세요." : "Write your answer here.") + '">' +
-      esc(session.responses[session.index] || "") + '</textarea><div style="margin-top:14px">' + answer +
+      hungarianQuestionForm(item, session) + '<div style="margin-top:14px">' + answer +
       '</div><div class="actionBar"><button class="btn" id="hunPracticePrev" type="button"' +
       (session.index === 0 ? " disabled" : "") + '>← Previous</button><span class="grow"></span>' +
       '<button class="btn primary" id="hunPracticeNext" type="button">' +
@@ -6070,6 +6115,16 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
         HUN_EXAM_SESSION.responses[HUN_EXAM_SESSION.index] = responseInput.value;
       };
     }
+    app.querySelectorAll("[data-hunpart]").forEach(function (input) {
+      const savePart = function () {
+        if (!HUN_EXAM_SESSION) return;
+        const value = hungarianPartResponses(HUN_EXAM_SESSION);
+        value[input.getAttribute("data-hunpart")] = input.value;
+        HUN_EXAM_SESSION.responses[HUN_EXAM_SESSION.index] = JSON.stringify(value);
+      };
+      if (input.type === "radio") input.onchange = savePart;
+      else input.oninput = savePart;
+    });
     app.querySelectorAll("[data-hunquestion]").forEach(function (button) {
       button.onclick = function () {
         if (!HUN_EXAM_SESSION) return;
