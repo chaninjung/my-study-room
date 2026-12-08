@@ -1994,6 +1994,38 @@ var CURRICULUM = [
         tags: ["dnd", "deep learning", "numpy", "neural network"],
         /* 오른쪽 요약 카드의 '난이도' 값 (없으면 i18n 기본값 사용) */
         level: { ko: "초급 · 중급", en: "Beginner · Intermediate" },
+        resources: [
+          {
+            label: { ko: "Theory test 2 예시 질문 목록 (Google Docs)", en: "Theory test 2 example questions (Google Docs)" },
+            href: "https://docs.google.com/document/d/1Lq1CBvO9mxf5m6ZJXGoPpjz-I2k359IgzH9dKtLVgs0"
+          }
+        ],
+        announcement: {
+          title: { ko: "Theory test 2 안내", en: "Theory test 2 notice" },
+          date: "2026-12-17",
+          lead: {
+            ko: "두 번째 이론시험은 12월 17일 목요일 18:00에 진행되며, 장소는 추후 공지됩니다. 첫 이론시험과 비슷하지만 문항 수와 무응답 채점 규칙을 확인하세요.",
+            en: "The second theory test takes place on Thursday, December 17 at 18:00. The location will be announced later. The format is similar to the first test, with updated question-count and unanswered-question rules."
+          },
+          items: {
+            ko: [
+              "시험은 객관식 10문항, 제한 시간 30분입니다.",
+              "최소 5/10점을 받아야 통과합니다.",
+              "이번에는 한 문항에 아무 답도 표시하지 않으면 그 문항은 0점입니다.",
+              "범위는 강의 7–12입니다. 예시 목록은 전체 범위를 포함하지 않고 객관식 형식도 아니지만, 실제 시험은 이 목록과 유사한 객관식 문항입니다.",
+              "이론시험 2와 Coding test를 모두 통과해야 구술시험에 응시할 수 있습니다.",
+              "재시험은 1월 14일 목요일 18:00이며, 첫 시험에 응시하거나 합격한 학생도 볼 수 있습니다."
+            ],
+            en: [
+              "The test has 10 multiple-choice questions and lasts 30 minutes.",
+              "A minimum of 5 out of 10 points is required to pass.",
+              "This time, marking no answers in a question results in zero points for that question.",
+              "The scope is Lectures 7–12. The example list is not exhaustive or multiple-choice, but the actual multiple-choice questions will be similar to it.",
+              "Passing Theory test 2 and the Coding test is required before taking the oral exam.",
+              "The retake is Thursday, January 14 at 18:00, regardless of whether you took or passed the original test."
+            ]
+          }
+        },
         open: true,
         /* 교수님이 나눈 큰 단원 — 이론1·이론2는 시험 범위(강의)로 나뉜다.
            scope: "t1" = 이론 테스트 1 범위(강의 1–6 + NumPy) · "t2" = 이론 테스트 2 범위(강의 7 이상)
@@ -2004,7 +2036,7 @@ var CURRICULUM = [
           { id: "theory1", label: { ko: "이론 1", en: "Theory 1" }, scope: "t1", ready: true },
           { id: "theory2", label: { ko: "이론 2", en: "Theory 2" }, scope: "t2", ready: true,
             exam: { questions: 10, minutes: 30, pass: 5, numpy: 0 },
-            note: { ko: "강의 7 · 이론 테스트 2 (12/17, 강의 7–12)", en: "Lecture 7 · Theory test 2 (Dec 17, lectures 7–12)" } },
+            note: { ko: "이론 테스트 2 · 12/17 18:00 · 강의 7–12 · 장소 추후 공지", en: "Theory test 2 · Dec 17, 18:00 · lectures 7–12 · location TBA" } },
           { id: "coding",  label: { ko: "코딩 테스트", en: "Coding Test" }, ready: true },
           { id: "oral",    label: { ko: "오럴 테스트", en: "Oral Test" }, ready: false }
         ],
@@ -2024,8 +2056,8 @@ var CURRICULUM = [
             retake: { ko: "1/11 (월) 17:00 예정", en: "Jan 11 (Mon), 17:00 (probable)" } },
           { id: "t2", name: { ko: "이론 테스트 2", en: "Theory test 2" }, at: "2026-12-17T18:00",
             points: 10, need: 5,
-            note: { ko: "강의 7–12 · 약 30분", en: "lectures 7–12 · ~30 min" },
-            retake: { ko: "1/14 (목) 18:00 예정", en: "Jan 14 (Thu), 18:00 (probable)" } },
+            note: { ko: "객관식 10문항 · 강의 7–12 · 30분 · 장소 추후 공지 · 무응답 0점", en: "10 MCQs · lectures 7–12 · 30 min · location TBA · unanswered question scores 0" },
+            retake: { ko: "1/14 (목) 18:00", en: "Jan 14 (Thu), 18:00" } },
           { id: "oral", name: { ko: "오럴 테스트", en: "Oral exam" }, at: "2026-12-14T00:00", until: "2027-01-29T23:59", span: true,
             points: 15, need: 7, prereq: "code",
             note: { ko: "약 15분 · 시험 기간 중 여러 차례", en: "~15 min · various occasions in the exam period" } }
