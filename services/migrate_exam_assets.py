@@ -92,6 +92,10 @@ def extract_theory_test2(source: Path) -> dict:
 
 def sanitize_hungarian_payload(payload: dict) -> dict:
     replacements = (
+        ("A nevem Chanin. / Chanin vagyok.", "A nevem Shanel."),
+        ("Dél-Koreából jöttem. Koreai vagyok.", "Francia vagyok."),
+        ("Budapesten, Pesten élek.\n", ""),
+        ("Diák vagyok. Az ELTE-n tanulok.", "Diák vagyok és egyetemen tanulok."),
         ("Student Name vagyok.", "Shanel vagyok."),
         ("A nevem Chanin.", "A nevem Shanel."),
         ("Én lakom Chanin.", "Én lakom Shanel."),
@@ -103,6 +107,7 @@ def sanitize_hungarian_payload(payload: dict) -> dict:
         ("Az ELTE-n tanulok.", "Egyetemen tanulok."),
         ("Mesterséges intelligenciát tanulok.\n", ""),
         ("Angolul, koreaiul és japánul beszélek.", "Angolul és franciául beszélek."),
+        ("Angolul, koreaiul és japánul beszélek.\nMagyarul tanulok.", "Angolul és franciául beszélek.\nMagyarul tanulok."),
     )
 
     def clean(value):
