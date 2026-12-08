@@ -610,6 +610,25 @@ body.view-course .wrap>footer{padding:26px 28px 60px;text-align:center;color:#8b
   background:#22262c;border:1px solid rgba(255,255,255,.14);
   display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;letter-spacing:.08em;color:#e9ecef}
 .cdThumbImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cdAnnouncement{margin:24px 0 0;padding:20px 22px;border:1px solid #f1c40f;border-left-width:5px;
+  border-radius:12px;background:#fff9db;color:#3d3520}
+.cdAnnouncementHead{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:14px}
+.cdAnnouncementKicker{display:block;margin-bottom:4px;color:#8a6700;font-size:12px;font-weight:800;letter-spacing:.08em;
+  text-transform:uppercase}
+.cdAnnouncement h2{margin:0;font-size:20px;line-height:1.35;color:#29230f}
+.cdAnnouncementDate{flex:0 0 auto;padding:7px 10px;border-radius:8px;background:#f2df82;color:#4a3b00;
+  font-size:13px;font-weight:800;white-space:nowrap}
+.cdAnnouncementLead{margin:0 0 14px;font-size:14px;line-height:1.65}
+.cdAnnouncementList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 22px;margin:0;padding-left:20px}
+.cdAnnouncementList li{padding-left:2px;font-size:13.5px;line-height:1.55}
+.cdAnnouncementFoot{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(138,103,0,.22);
+  font-size:13px;line-height:1.55}
+@media (max-width:720px){
+  .cdAnnouncement{padding:18px 16px}
+  .cdAnnouncementHead{display:block}
+  .cdAnnouncementDate{display:inline-block;margin-top:10px}
+  .cdAnnouncementList{grid-template-columns:1fr}
+}
 
 /* ---- 탭 + 본문 2단 ---- */
 .cdBody{max-width:1180px;margin:0 auto;padding:0 28px 56px;min-width:0}
@@ -2055,12 +2074,32 @@ var CURRICULUM = [
           ko: "모듈 테스트는 각 30분이며 각 테스트에서 최소 2/5가 필요합니다. 네 테스트를 모두 통과하고 실습 요건을 충족하면 네 점수의 평균으로 최종 성적을 계산합니다.",
           en: "Each modular test lasts 30 minutes and requires at least 2/5. If all four tests and the practice requirements are completed, the final grade is based on the mean of the four test grades."
         },
-        resources: [
-          {
-            label: { ko: "예상 모듈 테스트 문제지 (Markdown)", en: "Predicted modular tests (Markdown)" },
-            href: "https://github.com/chaninjung/my-study-room/blob/main/courses/introduction-to-data-science/pdf/mock_exams_intro_to_data_science.md"
+        announcement: {
+          title: { ko: "실습 코딩 시험 안내", en: "Practical coding exam notice" },
+          date: "2026-12-16",
+          lead: {
+            ko: "12월 16일에 South Building 1층의 Lovarda 실습실에서 시험이 진행됩니다. 평소와 다른 장소·장비·화장실 이용 규정이 있으니 반드시 확인하세요.",
+            en: "The exam will be held on December 16 in the Lovarda room on the ground floor of the South Building. Please note the special location, equipment and restroom restrictions."
+          },
+          items: {
+            ko: [
+              "South Building에는 시험 당일 물 공급이 없어 화장실을 이용할 수 없습니다. 시험 전후에는 North Building 화장실을 이용하세요.",
+              "사용할 수 있는 자료는 Canvas/Moodle에 이전에 제출한 본인 과제만입니다.",
+              "코딩에는 인터넷 연결이 필요하지 않은 소프트웨어라면 사용할 수 있습니다.",
+              "개인 노트북 반입은 금지되어 있습니다.",
+              "AI 사용 시도는 자동 실격이며 과목 최종 성적은 FAIL 처리됩니다.",
+              "교수님은 준비를 위한 샘플 시험을 공식 공지에 첨부했습니다. 질문은 Teams에서 교수님께만 문의하세요."
+            ],
+            en: [
+              "There will be no water in the South Building, so no restrooms there will be available. Use the North Building restrooms before or after the exam.",
+              "The only materials available during the exam are your previously submitted assignments in Canvas/Moodle.",
+              "You may use coding software that does not require an internet connection.",
+              "Bringing your own laptop is forbidden.",
+              "Any attempt to use AI will result in automatic disqualification and a FAIL grade.",
+              "The lecturer attached a sample exam to the official announcement. Contact only the lecturer via Teams if you have questions."
+            ]
           }
-        ],
+        },
         open: true,
         sections: [
           { id: "modular1", label: { ko: "모듈 테스트 1", en: "Modular Test 1" }, scope: "m1", ready: true, exam: { questions: 13, minutes: 30, pass: 2 } },
@@ -2077,6 +2116,8 @@ var CURRICULUM = [
           { id: "m3", name: { ko: "모듈 테스트 3", en: "Modular Test 3" }, at: "2026-11-17T14:00", points: 5, need: 2,
             note: { ko: "변경된 일정 · South Building 0-805", en: "Rescheduled · South Building 0-805" } },
           { id: "m4", name: { ko: "모듈 테스트 4", en: "Modular Test 4" }, at: "2026-12-01T14:00", points: 5, need: 2 },
+          { id: "practical", name: { ko: "실습 코딩 시험", en: "Practical coding exam" }, at: "2026-12-16T00:00", points: 0,
+            note: { ko: "Lovarda · 개인 노트북·AI·인터넷 금지 · South Building 물·화장실 사용 불가", en: "Lovarda · no personal laptop, AI or internet · no water or restrooms in the South Building" } },
           { id: "lec1", kind: "lecture", name: { ko: "강의 1 · 과목 소개 / 데이터 마이닝", en: "Lecture 1 · Course introduction / data mining" }, at: "2026-09-08T14:00", points: 0 },
           { id: "lec2", kind: "lecture", name: { ko: "강의 2 · 데이터 분석 / 단변량 통계", en: "Lecture 2 · Data analysis / univariate statistics" }, at: "2026-09-15T14:00", points: 0 },
           { id: "lec3", kind: "lecture", name: { ko: "강의 3 · 수치형 이변량 / 다변량 분석", en: "Lecture 3 · Numerical bivariate / multivariate analysis" }, at: "2026-09-22T14:00", points: 0 },
@@ -4733,6 +4774,29 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
         '" type="button">' + esc(tb[1]) + "</button>";
     }).join("");
   }
+  function courseAnnouncementHtml(c) {
+    const notice = c && c.announcement;
+    if (!notice) return "";
+    const items = (notice.items && (notice.items[LANG] || notice.items.en) || []).map(function (item) {
+      return "<li>" + esc(item) + "</li>";
+    }).join("");
+    const date = calParse(notice.date);
+    const dateText = date ? date.toLocaleDateString(LANG === "en" ? "en-GB" : "ko-KR", {
+      year: "numeric", month: "long", day: "numeric"
+    }) : notice.date;
+    return '<section class="cdAnnouncement" aria-labelledby="idsExamNotice">' +
+      '<div class="cdAnnouncementHead"><div><span class="cdAnnouncementKicker">' +
+      (LANG === "en" ? "Important · official exam notice" : "중요 · 공식 시험 공지") +
+      '</span><h2 id="idsExamNotice">' + esc(label(notice.title)) + '</h2></div>' +
+      '<span class="cdAnnouncementDate">' + esc(dateText) + "</span></div>" +
+      '<p class="cdAnnouncementLead">' + esc(label(notice.lead)) + "</p>" +
+      '<ul class="cdAnnouncementList">' + items + "</ul>" +
+      '<p class="cdAnnouncementFoot">' +
+      esc(LANG === "en"
+        ? "If there is any conflict, the lecturer's original Canvas/Moodle announcement is the final authority."
+        : "궁금한 내용이나 변경 사항이 있다면 교수님의 Canvas/Moodle 원문 공지를 최종 기준으로 확인하세요.") +
+      "</p></section>";
+  }
   /* ---------- 시험 캘린더 탭 ----------
      일정 데이터는 curriculum.js 의 course.schedule(교수님 평가 안내 PDF 기준).
      오늘과 비교해 D-day·지남 상태를 계산해 보여 준다. */
@@ -5045,6 +5109,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     const cc = currentCourse();
     app.innerHTML = '<div class="cdWrap">' + courseHeroHtml(cc) +
       '<div class="cdBody">' +
+      courseAnnouncementHtml(cc.course) +
       '<div class="cdTabs" id="cdTabs" role="tablist">' + courseTabsHtml() + "</div>" +
       '<div class="cdCols">' +
       '<div class="cdMain" id="cdMain">' + courseTabHtml(cc.course) + "</div>" +
@@ -6991,8 +7056,8 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
           '</summary><div class="expl" style="margin-top:8px">' + esc(p.answer) + "</div></details>" : "") +
         "</div>";
     }).join("");
-    const contextText = x.context || contexts[x.id];
-    const context = contextText ? '<div class="shortGiven">' +
+    const contextText = x.body || x.context || contexts[x.id];
+    const context = contextText ? '<div class="shortGiven" style="white-space:pre-wrap">' +
       "<b>" + (LANG === "ko" ? "문제 조건" : "Given") + "</b><br>" + esc(contextText) + "</div>" : "";
     const palette = groups.map(function (g, n) {
       const answered = g.parts.some(function (p) { return !!S.shortResponses[p.id]; });
