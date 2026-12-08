@@ -6529,6 +6529,22 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
         sm.rest.slice(0, sm.finalSet.length ? 2 : 3).map(function (m, i) { return mockRowHtml(m, i); }).join("") +
         '<div class="note">' + (sc === "t2" ? t("ov.noteT2") : tf("ov.note", MOCKS.meta.primary)) + "</div>"
       : '<div class="panelBody muted">' + t("home.mock.empty") + "</div>";
+    const theory2ProfessorMocks = sc === "t2" && MOCKS
+      ? scopedMocks().filter(function (m) {
+          return m.id.indexOf("t2-professor-") === 0 || m.id.indexOf("t2-category-") === 0;
+        })
+      : [];
+    const theory2ProfessorPanel = theory2ProfessorMocks.length
+      ? '<div class="panel" style="margin-bottom:16px"><div class="panelHead">' +
+        (LANG === "ko" ? "교수님 예시문제 · 119문항" : "Professor's example questions · 119 questions") +
+        '</div><div class="panelBody muted">' +
+        (LANG === "ko"
+          ? "전체 Mock 1개와 아래 10개 카테고리 연습으로 Lectures 7–12를 직접 풀 수 있습니다."
+          : "Practice Lectures 7–12 with one full Mock and the 10 category sets below.") +
+        "</div>" + theory2ProfessorMocks.map(function (m, index) {
+          return mockRowHtml(m, index);
+        }).join("") + "</div>"
+      : "";
 
     const gc = grpCounts();
     const grpQuick = GRP_ORDER.filter(function (g) { return (gc[g] || 0) > 0; }).map(function (g) {
@@ -6559,6 +6575,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
       "<div>" +
       personalExamPapers +
       idsTests +
+      theory2ProfessorPanel +
       (sc === "t1" ? panel(t("tier.quick"), tierRows, ' style="margin-bottom:16px"') : "") +
       panel(t("grp.quick"), grpQuick, ' style="margin-bottom:16px"') +
       panel(t("ov.quick"), quick, ' style="margin-bottom:16px"') +
