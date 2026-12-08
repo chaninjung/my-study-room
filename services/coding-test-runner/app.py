@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import secrets
 import shutil
@@ -10,6 +11,8 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request as UrlRequest, urlopen
+
+logger = logging.getLogger(__name__)
 
 from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -356,10 +359,17 @@ def exam_assets(course: str, authorization: str | None = Header(default=None)) -
                 overlay = json.loads(overlay_response.read().decode("utf-8"))
             merge_personal_exam_overlay(payload, overlay)
         except HTTPError as error:
-            if error.code not in (400, 404):
-                raise HTTPException(status_code=502, detail="Could not load personal exam data.") from error
+            logger.warning(
+                "Personal exam overlay could not be loaded for course %s (HTTP %s).",
+                course,
+                error.code,
+            )
         except (URLError, TimeoutError, json.JSONDecodeError, ValueError) as error:
-            raise HTTPException(status_code=502, detail="Personal exam data is invalid.") from error
+            logger.warning(
+                "Personal exam overlay is unavailable for course %s: %s",
+                course,
+                error,
+            )
     return payload
 
 
