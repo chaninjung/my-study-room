@@ -90,6 +90,16 @@ def extract_theory_test2(source: Path) -> dict:
     return json.loads(result.stdout.decode("utf-8"))
 
 
+def extract_theory_test2_extra(source: Path) -> dict:
+    parser = ROOT / "services" / "parse_theory_test2_extra.js"
+    result = subprocess.run(
+        ["node", str(parser), str(source)],
+        check=True,
+        capture_output=True,
+    )
+    return json.loads(result.stdout.decode("utf-8"))
+
+
 def sanitize_hungarian_payload(payload: dict) -> dict:
     replacements = (
         ("A nevem Chanin. / Chanin vagyok.", "A nevem Shanel."),
@@ -124,7 +134,7 @@ def sanitize_hungarian_payload(payload: dict) -> dict:
     return clean(payload)
 
 
-def merge_theory_test2(base: dict, addition: dict) -> dict:
+def merge_theory_test2(base: dict, addition: dict, extra: dict | None = None) -> dict:
     questions = base["questions"]
     mocks = base["mocks"]
     questions["questions"] = [
@@ -140,6 +150,18 @@ def merge_theory_test2(base: dict, addition: dict) -> dict:
     ] + addition["mocks"]
     questions["meta"]["theory_test2_questions"] = len(addition["questions"])
     questions["meta"]["theory_test2_source"] = "private professor example topics"
+    if extra:
+        questions["questions"] = [
+            item
+            for item in questions["questions"]
+            if item.get("source") != "theory-test-2-extra-lectures"
+        ] + extra["questions"]
+        mocks["mocks"] = [
+            item
+            for item in mocks["mocks"]
+            if not item.get("id", "").startswith("t2-extra-lecture-")
+        ] + extra["mocks"]
+        questions["meta"]["theory_test2_extra_questions"] = len(extra["questions"])
     return base
 
 
@@ -248,10 +270,17 @@ def main() -> int:
         "dnd": extract_dnd(dnd_source),
     }
     theory_test2_source = os.getenv("THEORY_TEST2_SOURCE_PATH", "").strip()
+    theory_test2_extra_source = os.getenv("THEORY_TEST2_EXTRA_SOURCE_PATH", "").strip()
+    theory_test2_extra = (
+        extract_theory_test2_extra(Path(theory_test2_extra_source).resolve())
+        if theory_test2_extra_source
+        else None
+    )
     if theory_test2_source:
         assets["dnd"] = merge_theory_test2(
             assets["dnd"],
             extract_theory_test2(Path(theory_test2_source).resolve()),
+            theory_test2_extra,
         )
     else:
         print("Theory test 2 upload skipped: THEORY_TEST2_SOURCE_PATH is not set.")
@@ -299,6 +328,7 @@ def main() -> int:
         assets["dnd"] = merge_theory_test2(
             assets["dnd"],
             {"questions": existing_questions, "mocks": existing_mocks},
+            theory_test2_extra,
         )
 
     paths = {name: write_json(name, payload) for name, payload in assets.items()}
