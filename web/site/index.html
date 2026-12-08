@@ -1986,7 +1986,7 @@ var CURRICULUM = [
         label: { ko: "Deep Network Development", en: "Deep Network Development" },
         short: { ko: "DND", en: "DND" },
         sub: { ko: "이론 1·2 + 교수님 Theory test 2 Mock · NumPy 실습", en: "Theory 1 & 2 + professor's Theory test 2 Mock · NumPy labs" },
-        tagline: { ko: "이론 436문항 · 모의고사 45세트 · 카테고리 10개 · 용어 411단어", en: "436 questions · 45 mock sets · 10 categories · 411 glossary words" },
+        tagline: { ko: "이론 476문항 · 모의고사 50세트 · 카테고리 10개 · 용어 411단어", en: "476 questions · 50 mock sets · 10 categories · 411 glossary words" },
         /* 대표 사진: exam_practice/assets/courses/dnd.jpg 를 넣으면 빌드가 site/assets/ 로 복사합니다.
            파일이 없으면 그라디언트 + 이니셜로 자동 대체됩니다. */
         image: "assets/courses/dnd.jpg",
@@ -2065,8 +2065,8 @@ var CURRICULUM = [
         items: [
           { id: "overview", label: { ko: "개요", en: "Overview" } },
           { id: "random", label: { ko: "🎲 랜덤 문항 (1~100)", en: "🎲 Random draw (1-100)" } },
-          { id: "mocks", label: { ko: "모의고사 45세트", en: "Mock exams (45 sets)" } },
-          { id: "bank", label: { ko: "문제은행 436문항", en: "Question bank (436)" } },
+          { id: "mocks", label: { ko: "모의고사 50세트", en: "Mock exams (50 sets)" } },
+          { id: "bank", label: { ko: "문제은행 476문항", en: "Question bank (476)" } },
           { id: "wrong", label: { ko: "오답 복습", en: "Wrong-answer review" } },
           { id: "glossary", label: { ko: "용어집 411단어", en: "Glossary (411 words)" }, href: "glossary.html" },
           { id: "records", label: { ko: "학습 기록", en: "Study records" } }
@@ -6545,6 +6545,17 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
           return mockRowHtml(m, index);
         }).join("") + "</div>"
       : "";
+    const theory2LectureMocks = sc === "t2" && MOCKS
+      ? scopedMocks().filter(function (m) { return m.id.indexOf("t2-extra-lecture-") === 0; })
+      : [];
+    const theory2LecturePanel = theory2LectureMocks.length
+      ? panel(t("grp.quick"), theory2LectureMocks.map(function (m) {
+          return '<div class="rowGrid"><span class="name">' + esc(mockLabel(m)) + '</span>' +
+            '<span class="muted">' + esc(m.minutes + " min · " + m.pass + " pass") + "</span>" +
+            '<span class="grow"></span><button class="btn sm primary" data-mock="' +
+            esc(m.id) + '">' + t("home.start") + "</button></div>";
+        }).join(""), ' style="margin-bottom:16px"')
+      : "";
 
     const gc = grpCounts();
     const grpQuick = GRP_ORDER.filter(function (g) { return (gc[g] || 0) > 0; }).map(function (g) {
@@ -6575,6 +6586,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
       "<div>" +
       personalExamPapers +
       idsTests +
+      theory2LecturePanel +
       theory2ProfessorPanel +
       (sc === "t1" ? panel(t("tier.quick"), tierRows, ' style="margin-bottom:16px"') : "") +
       (sc === "t2" ? "" : panel(t("grp.quick"), grpQuick, ' style="margin-bottom:16px"')) +

@@ -18,7 +18,9 @@ on:
       - "web/offline/TheoryTest1_PracticeExam.html"
       - "services/migrate_exam_assets.py"
       - "services/parse_theory_test2.js"
+      - "services/parse_theory_test2_extra.js"
       - "services/private/theory_test2_practice_mcq.md.enc"
+      - "services/private/theory_test2_extra_mcq_L7-L11.md.enc"
       - ".github/workflows/exam-assets.yml"
 
 permissions:
@@ -58,6 +60,16 @@ jobs:
             -in services/private/theory_test2_practice_mcq.md.enc \
             -out "$RUNNER_TEMP/private-exams/theory_test2_practice_mcq.md"
           echo "THEORY_TEST2_SOURCE_PATH=$RUNNER_TEMP/private-exams/theory_test2_practice_mcq.md" >> "$GITHUB_ENV"
+
+      - name: Decrypt private Theory test 2 extra practice
+        env:
+          THEORY_TEST2_EXTRA_AES_KEY: ${{ secrets.THEORY_TEST2_EXTRA_AES_KEY }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 \
+            -pass env:THEORY_TEST2_EXTRA_AES_KEY \
+            -in services/private/theory_test2_extra_mcq_L7-L11.md.enc \
+            -out "$RUNNER_TEMP/private-exams/theory_test2_extra_mcq_L7-L11.md"
+          echo "THEORY_TEST2_EXTRA_SOURCE_PATH=$RUNNER_TEMP/private-exams/theory_test2_extra_mcq_L7-L11.md" >> "$GITHUB_ENV"
 
       - name: Upload private exam JSON
         run: python services/migrate_exam_assets.py
