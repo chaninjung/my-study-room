@@ -22,6 +22,7 @@ dnd_theory_test1_from_professor_DOCX.md
 # Private course assignment files, solutions and materials
 courses/deep-network-development/assignments/dndmsc26autumn_hw1/
 courses/deep-network-development/assignments/dnd_notebook/
+courses/methods-and-tools-for-ai-application/notebooks/
 *.zip
 .env
 .env.*
