@@ -6577,7 +6577,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
       idsTests +
       theory2ProfessorPanel +
       (sc === "t1" ? panel(t("tier.quick"), tierRows, ' style="margin-bottom:16px"') : "") +
-      panel(t("grp.quick"), grpQuick, ' style="margin-bottom:16px"') +
+      (sc === "t2" ? "" : panel(t("grp.quick"), grpQuick, ' style="margin-bottom:16px"')) +
       panel(t("ov.quick"), quick, ' style="margin-bottom:16px"') +
       panel(t("home.howto"), '<div class="panelBody muted">' + tf("home.howto.body", ex.minutes) + "</div>") +
       "</div>" +
