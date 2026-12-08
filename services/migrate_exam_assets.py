@@ -80,6 +80,35 @@ def extract_dnd(source: Path) -> dict:
     return json.loads(result.stdout.decode("utf-8"))
 
 
+def extract_theory_test2(source: Path) -> dict:
+    parser = ROOT / "services" / "parse_theory_test2.js"
+    result = subprocess.run(
+        ["node", str(parser), str(source)],
+        check=True,
+        capture_output=True,
+    )
+    return json.loads(result.stdout.decode("utf-8"))
+
+
+def merge_theory_test2(base: dict, addition: dict) -> dict:
+    questions = base["questions"]
+    mocks = base["mocks"]
+    questions["questions"] = [
+        item
+        for item in questions["questions"]
+        if item.get("source") != "professor-theory-test-2"
+    ] + addition["questions"]
+    mocks["mocks"] = [
+        item
+        for item in mocks["mocks"]
+        if not item.get("id", "").startswith("t2-professor-")
+        and not item.get("id", "").startswith("t2-category-")
+    ] + addition["mocks"]
+    questions["meta"]["theory_test2_questions"] = len(addition["questions"])
+    questions["meta"]["theory_test2_source"] = "private professor example topics"
+    return base
+
+
 def write_json(name: str, payload: dict) -> Path:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUTPUT_DIR / f"{name}.json"
@@ -118,6 +147,29 @@ def upload(path: Path, supabase_url: str, service_key: str, bucket: str) -> None
             response.read()
     except (HTTPError, URLError, TimeoutError) as error:
         raise RuntimeError(f"Upload failed for {path.name}: {error}") from error
+
+
+def download_json(
+    name: str,
+    supabase_url: str,
+    service_key: str,
+    bucket: str,
+) -> dict:
+    request = Request(
+        f"{supabase_url.rstrip('/')}/storage/v1/object/{bucket}/{name}",
+        headers={
+            "apikey": service_key,
+            "Authorization": "Bearer " + service_key,
+        },
+    )
+    try:
+        with urlopen(request, timeout=30) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as error:
+        raise RuntimeError(f"Download failed for {name}: {error}") from error
+    if not isinstance(payload, dict):
+        raise RuntimeError(f"Downloaded {name} is not a JSON object.")
+    return payload
 
 
 def main() -> int:
@@ -161,6 +213,14 @@ def main() -> int:
         },
         "dnd": extract_dnd(dnd_source),
     }
+    theory_test2_source = os.getenv("THEORY_TEST2_SOURCE_PATH", "").strip()
+    if theory_test2_source:
+        assets["dnd"] = merge_theory_test2(
+            assets["dnd"],
+            extract_theory_test2(Path(theory_test2_source).resolve()),
+        )
+    else:
+        print("Theory test 2 upload skipped: THEORY_TEST2_SOURCE_PATH is not set.")
     ai_source_path = os.getenv("AIHE_SOURCE_PATH", "").strip()
     try:
         ai_vocabulary = (
@@ -176,7 +236,6 @@ def main() -> int:
         print(f"AIHE upload skipped: {error}")
         print("Set AIHE_SOURCE_PATH to update the private AI vocabulary object.")
 
-    paths = {name: write_json(name, payload) for name, payload in assets.items()}
     supabase_url = os.getenv("SUPABASE_URL", "").strip()
     service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
     bucket = os.getenv("EXAM_ASSET_BUCKET", "dnd-private-exams").strip()
@@ -186,6 +245,29 @@ def main() -> int:
         print("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, then rerun this script.")
         return 2
 
+    if not theory_test2_source:
+        existing_dnd = download_json("dnd.json", supabase_url, service_key, bucket)
+        existing_questions = [
+            item
+            for item in existing_dnd.get("questions", {}).get("questions", [])
+            if item.get("source") == "professor-theory-test-2"
+        ]
+        existing_mocks = [
+            item
+            for item in existing_dnd.get("mocks", {}).get("mocks", [])
+            if item.get("id", "").startswith("t2-professor-")
+            or item.get("id", "").startswith("t2-category-")
+        ]
+        if not existing_questions or not existing_mocks:
+            raise RuntimeError(
+                "Existing Supabase DND data is missing the private Theory test 2 pack."
+            )
+        assets["dnd"] = merge_theory_test2(
+            assets["dnd"],
+            {"questions": existing_questions, "mocks": existing_mocks},
+        )
+
+    paths = {name: write_json(name, payload) for name, payload in assets.items()}
     for path in paths.values():
         upload(path, supabase_url, service_key, bucket)
         print(f"Uploaded {path.name}")

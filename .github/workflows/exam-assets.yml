@@ -14,6 +14,8 @@ on:
       - "courses/hungarian-language/data/hungarian_exam_prep.js"
       - "web/offline/TheoryTest1_PracticeExam.html"
       - "services/migrate_exam_assets.py"
+      - "services/parse_theory_test2.js"
+      - "services/private/theory_test2_practice_mcq.md.enc"
       - ".github/workflows/exam-assets.yml"
 
 permissions:
@@ -42,6 +44,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
+
+      - name: Decrypt private Theory test 2 source
+        env:
+          THEORY_TEST2_AES_KEY: ${{ secrets.THEORY_TEST2_AES_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/private-exams"
+          openssl enc -d -aes-256-cbc -pbkdf2 \
+            -pass env:THEORY_TEST2_AES_KEY \
+            -in services/private/theory_test2_practice_mcq.md.enc \
+            -out "$RUNNER_TEMP/private-exams/theory_test2_practice_mcq.md"
+          echo "THEORY_TEST2_SOURCE_PATH=$RUNNER_TEMP/private-exams/theory_test2_practice_mcq.md" >> "$GITHUB_ENV"
 
       - name: Upload private exam JSON
         run: python services/migrate_exam_assets.py
