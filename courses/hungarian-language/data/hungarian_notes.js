@@ -437,31 +437,31 @@ window.__HUN_NOTES_DATA__ = [
         word: "jo_napot"
       },
       {
-        hu: "Chanin vagyok. / A nevem Chanin.",
-        ko: "찬인입니다. / 제 이름은 찬인입니다.",
-        en: "I am Chanin. / My name is Chanin.",
-        tip: "헝가리는 성을 앞에, 이름을 뒤에 씁니다: Student Name vagyok.",
+        hu: "Shanel vagyok. / A nevem Shanel.",
+        ko: "샤넬입니다. / 제 이름은 샤넬입니다.",
+        en: "I am Shanel. / My name is Shanel.",
+        tip: "가상의 자기소개 예시입니다: '[이름] vagyok' 또는 'A nevem [이름]'을 사용합니다.",
         word: "vagyok"
       },
       {
-        hu: "Koreai vagyok.",
-        ko: "한국인입니다.",
-        en: "I am Korean.",
-        tip: "Korea (한국) + -i (출신/사람 접미사) = koreai",
+        hu: "Francia vagyok.",
+        ko: "프랑스인입니다.",
+        en: "I am French.",
+        tip: "Franciaország (프랑스)에서 나온 사람을 franc ia → francia라고 합니다.",
         word: "koreai"
       },
       {
-        hu: "Budapesten élek.",
-        ko: "부다페스트에 살아요.",
-        en: "I live in Budapest.",
-        tip: "Budapest + -en (표면/도시 격접미사)",
+        hu: "Huszonöt éves vagyok.",
+        ko: "저는 25살입니다.",
+        en: "I am 25 years old.",
+        tip: "Huszonöt = 25, éves vagyok = 나는 ~살이다",
         word: "budapest"
       },
       {
-        hu: "Az ELTE-n tanulok.",
-        ko: "ELTE 대학교에서 공부해요.",
-        en: "I study at ELTE.",
-        tip: "tanulok = 나는 공부한다 (tanul 동사의 1인칭 단수)",
+        hu: "Egyetemen tanulok.",
+        ko: "대학교에서 공부해요.",
+        en: "I study at a university.",
+        tip: "egyetem = 대학, -en = 장소, tanulok = 나는 공부한다",
         word: "tanulok"
       },
       {
@@ -472,11 +472,11 @@ window.__HUN_NOTES_DATA__ = [
         word: "egyetemista"
       },
       {
-        hu: "Koreaiul, angolul és japánul beszélek.",
-        ko: "한국어, 영어, 일본어를 해요 (말할 수 있어요).",
-        en: "I speak Korean, English, and Japanese.",
-        tip: "-ul / -ül = ~언어로 (japánul = 일본어로), és = 그리고, beszélek = 나는 말한다",
-        word: "japan"
+        hu: "Angolul és franciául beszélek.",
+        ko: "영어와 프랑스어를 해요 (말할 수 있어요).",
+        en: "I speak English and French.",
+        tip: "-ul / -ül = ~언어로, és = 그리고, beszélek = 나는 말한다",
+        word: "francia"
       },
       {
         hu: "Most magyarul tanulok.",

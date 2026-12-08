@@ -90,6 +90,35 @@ def extract_theory_test2(source: Path) -> dict:
     return json.loads(result.stdout.decode("utf-8"))
 
 
+def sanitize_hungarian_payload(payload: dict) -> dict:
+    replacements = (
+        ("Student Name vagyok.", "Shanel vagyok."),
+        ("A nevem Chanin.", "A nevem Shanel."),
+        ("Én lakom Chanin.", "Én lakom Shanel."),
+        ("Chanin beszél.", "Shanel beszél."),
+        ("찬인", "샤넬"),
+        ("정찬인", "샤넬"),
+        ("Koreai vagyok.", "Francia vagyok."),
+        ("Harminchárom éves vagyok.", "Huszonöt éves vagyok."),
+        ("Az ELTE-n tanulok.", "Egyetemen tanulok."),
+        ("Mesterséges intelligenciát tanulok.\n", ""),
+        ("Angolul, koreaiul és japánul beszélek.", "Angolul és franciául beszélek."),
+    )
+
+    def clean(value):
+        if isinstance(value, dict):
+            return {key: clean(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [clean(item) for item in value]
+        if isinstance(value, str):
+            for old, new in replacements:
+                value = value.replace(old, new)
+            return value
+        return value
+
+    return clean(payload)
+
+
 def merge_theory_test2(base: dict, addition: dict) -> dict:
     questions = base["questions"]
     mocks = base["mocks"]
@@ -206,11 +235,11 @@ def main() -> int:
             "questions": extract_via_node(pai_questions, "window.__PAI_QUESTION_DATA__"),
             "mocks": extract_via_node(pai_questions, "window.__PAI_MOCK_DATA__"),
         },
-        "hungarian": {
+        "hungarian": sanitize_hungarian_payload({
             "questions": extract_via_node(hungarian_questions, "window.__HUN_QUESTION_DATA__"),
             "mocks": extract_via_node(hungarian_questions, "window.__HUN_MOCK_DATA__"),
             "prep": extract_via_node(hungarian_exam_prep, "window.__HUN_EXAM_PREP__"),
-        },
+        }),
         "dnd": extract_dnd(dnd_source),
     }
     theory_test2_source = os.getenv("THEORY_TEST2_SOURCE_PATH", "").strip()
