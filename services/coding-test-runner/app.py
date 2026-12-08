@@ -356,7 +356,7 @@ def exam_assets(course: str, authorization: str | None = Header(default=None)) -
                 overlay = json.loads(overlay_response.read().decode("utf-8"))
             merge_personal_exam_overlay(payload, overlay)
         except HTTPError as error:
-            if error.code != 404:
+            if error.code not in (400, 404):
                 raise HTTPException(status_code=502, detail="Could not load personal exam data.") from error
         except (URLError, TimeoutError, json.JSONDecodeError, ValueError) as error:
             raise HTTPException(status_code=502, detail="Personal exam data is invalid.") from error
