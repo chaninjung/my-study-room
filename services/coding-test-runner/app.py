@@ -140,6 +140,36 @@ PERSONAL_EXAM_MEDIA = {
 }
 
 
+def sanitize_hungarian_payload(payload: object) -> object:
+    replacements = (
+        ("A nevem Chanin. / Chanin vagyok.", "A nevem Shanel."),
+        ("Dél-Koreából jöttem. Koreai vagyok.", "Francia vagyok."),
+        ("Budapesten, Pesten élek.\n", ""),
+        ("Diák vagyok. Az ELTE-n tanulok.", "Diák vagyok és egyetemen tanulok."),
+        ("Student Name vagyok.", "Shanel vagyok."),
+        ("A nevem Chanin.", "A nevem Shanel."),
+        ("Én lakom Chanin.", "Én lakom Shanel."),
+        ("Chanin beszél.", "Shanel beszél."),
+        ("찬인", "샤넬"),
+        ("정찬인", "샤넬"),
+        ("Koreai vagyok.", "Francia vagyok."),
+        ("Harminchárom éves vagyok.", "Huszonöt éves vagyok."),
+        ("Az ELTE-n tanulok.", "Egyetemen tanulok."),
+        ("Mesterséges intelligenciát tanulok.\n", ""),
+        ("Angolul, koreaiul és japánul beszélek.", "Angolul és franciául beszélek."),
+    )
+
+    if isinstance(payload, dict):
+        return {key: sanitize_hungarian_payload(value) for key, value in payload.items()}
+    if isinstance(payload, list):
+        return [sanitize_hungarian_payload(value) for value in payload]
+    if isinstance(payload, str):
+        for old, new in replacements:
+            payload = payload.replace(old, new)
+        return payload
+    return payload
+
+
 def ensure_answer_bucket() -> None:
     if not SUPABASE_SERVICE_ROLE_KEY or not SUPABASE_URL:
         return
@@ -370,6 +400,8 @@ def exam_assets(course: str, authorization: str | None = Header(default=None)) -
                 course,
                 error,
             )
+    if course == "hungarian":
+        payload = sanitize_hungarian_payload(payload)
     return payload
 
 
