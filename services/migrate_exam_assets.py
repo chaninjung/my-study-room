@@ -292,7 +292,8 @@ def main() -> int:
         item
         for item in assets["pai"]["mocks"]["mocks"]
         if item.get("id") != "pai-full-practice-exam"
-    ] + [pai_practice["mock"]]
+        and not item.get("id", "").startswith("pai-topic-")
+    ] + [pai_practice["mock"]] + pai_practice["topicMocks"]
     assets["pai"]["questions"]["meta"]["full_practice_questions"] = len(
         pai_practice["questions"]
     )

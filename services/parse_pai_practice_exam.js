@@ -75,8 +75,64 @@ function buildPayload(markdown) {
     throw new Error(`Expected 58 Part 2 questions, parsed ${part2Questions.length}.`);
   }
   const questions = [...part1Questions, ...part2Questions];
+  const topicMocks = [
+    {
+      id: "pai-topic-ai-general",
+      label: "1. AI in General · 12문항",
+      label_en: "1. AI in General · 12 questions",
+      questions: part1Questions.filter((q) => q.id.startsWith("PAI-FULL-S-AI-"))
+    },
+    {
+      id: "pai-topic-search-basics",
+      label: "2. Search basics · 22문항",
+      label_en: "2. Search basics · 22 questions",
+      questions: part1Questions.filter((q) => q.id.startsWith("PAI-FULL-S-S-") && q.sourceNumber <= 22)
+    },
+    {
+      id: "pai-topic-graph-search",
+      label: "3. Graph search · 26문항",
+      label_en: "3. Graph search · 26 questions",
+      questions: part1Questions.filter((q) => q.id.startsWith("PAI-FULL-S-S-") && q.sourceNumber >= 23 && q.sourceNumber <= 48)
+    },
+    {
+      id: "pai-topic-games-evolution",
+      label: "4. Games and evolutionary algorithms · 19문항",
+      label_en: "4. Games and evolutionary algorithms · 19 questions",
+      questions: part1Questions.filter((q) => q.id.startsWith("PAI-FULL-S-S-") && q.sourceNumber >= 49 && q.sourceNumber <= 67)
+    },
+    {
+      id: "pai-topic-supervised",
+      label: "5. Supervised learning · 20문항",
+      label_en: "5. Supervised learning · 20 questions",
+      questions: part1Questions.filter((q) => q.id.startsWith("PAI-FULL-S-ML-") &&
+        ((q.sourceNumber >= 1 && q.sourceNumber <= 16) || (q.sourceNumber >= 22 && q.sourceNumber <= 25)))
+    },
+    {
+      id: "pai-topic-text-unsupervised",
+      label: "6. Text and unsupervised learning · 19문항",
+      label_en: "6. Text and unsupervised learning · 19 questions",
+      questions: part1Questions.filter((q) => q.id.startsWith("PAI-FULL-S-ML-") &&
+        ((q.sourceNumber >= 17 && q.sourceNumber <= 21) || (q.sourceNumber >= 26 && q.sourceNumber <= 39)))
+    }
+  ].map((item) => ({
+    id: item.id,
+    label: item.label,
+    label_en: item.label_en,
+    scope: "all",
+    kind: "topic",
+    minutes: Math.max(30, item.questions.length * 2),
+    pass: Math.ceil(item.questions.length * 0.6),
+    questions: item.questions.map((question) => question.id)
+  }));
+  const expectedCounts = [12, 22, 26, 19, 20, 19];
+  topicMocks.forEach((mock, index) => {
+    if (mock.questions.length !== expectedCounts[index]) {
+      throw new Error(`${mock.id} expected ${expectedCounts[index]} questions, got ${mock.questions.length}.`);
+    }
+  });
   return {
     questions,
+    topicMocks,
     mock: {
       id: "pai-full-practice-exam",
       label: "Full Mock · PAI 전체 연습시험 176문항",
