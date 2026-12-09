@@ -78,39 +78,39 @@ function buildPayload(markdown) {
   const topicMocks = [
     {
       id: "pai-topic-ai-general",
-      label: "1. AI in General · 12문항",
-      label_en: "1. AI in General · 12 questions",
+      label: "1. 교수님 질문 · AI in General · 12문항",
+      label_en: "1. Lecturer-provided questions · AI in General · 12",
       questions: part1Questions.filter((q) => q.id.startsWith("PAI-FULL-S-AI-"))
     },
     {
       id: "pai-topic-search-basics",
-      label: "2. Search basics · 22문항",
-      label_en: "2. Search basics · 22 questions",
+      label: "2. 교수님 질문 · Search basics · 22문항",
+      label_en: "2. Lecturer-provided questions · Search basics · 22",
       questions: part1Questions.filter((q) => q.id.startsWith("PAI-FULL-S-S-") && q.sourceNumber <= 22)
     },
     {
       id: "pai-topic-graph-search",
-      label: "3. Graph search · 26문항",
-      label_en: "3. Graph search · 26 questions",
+      label: "3. 교수님 질문 · Graph search · 26문항",
+      label_en: "3. Lecturer-provided questions · Graph search · 26",
       questions: part1Questions.filter((q) => q.id.startsWith("PAI-FULL-S-S-") && q.sourceNumber >= 23 && q.sourceNumber <= 48)
     },
     {
       id: "pai-topic-games-evolution",
-      label: "4. Games and evolutionary algorithms · 19문항",
-      label_en: "4. Games and evolutionary algorithms · 19 questions",
+      label: "4. 교수님 질문 · Games and evolutionary algorithms · 19문항",
+      label_en: "4. Lecturer-provided questions · Games/evolution · 19",
       questions: part1Questions.filter((q) => q.id.startsWith("PAI-FULL-S-S-") && q.sourceNumber >= 49 && q.sourceNumber <= 67)
     },
     {
       id: "pai-topic-supervised",
-      label: "5. Supervised learning · 20문항",
-      label_en: "5. Supervised learning · 20 questions",
+      label: "5. 교수님 질문 · Supervised learning · 20문항",
+      label_en: "5. Lecturer-provided questions · Supervised learning · 20",
       questions: part1Questions.filter((q) => q.id.startsWith("PAI-FULL-S-ML-") &&
         ((q.sourceNumber >= 1 && q.sourceNumber <= 16) || (q.sourceNumber >= 22 && q.sourceNumber <= 25)))
     },
     {
       id: "pai-topic-text-unsupervised",
-      label: "6. Text and unsupervised learning · 19문항",
-      label_en: "6. Text and unsupervised learning · 19 questions",
+      label: "6. 교수님 질문 · Text and unsupervised learning · 19문항",
+      label_en: "6. Lecturer-provided questions · Text/unsupervised · 19",
       questions: part1Questions.filter((q) => q.id.startsWith("PAI-FULL-S-ML-") &&
         ((q.sourceNumber >= 17 && q.sourceNumber <= 21) || (q.sourceNumber >= 26 && q.sourceNumber <= 39)))
     }
@@ -135,8 +135,8 @@ function buildPayload(markdown) {
     topicMocks,
     mock: {
       id: "pai-full-practice-exam",
-      label: "Full Mock · PAI 전체 연습시험 176문항",
-      label_en: "Full Mock · PAI complete practice exam (176 questions)",
+      label: "교수님 질문 Full Mock · PAI 전체 연습시험 176문항",
+      label_en: "Full Mock · Lecturer-provided PAI questions (176)",
       scope: "all",
       kind: "extra",
       minutes: 240,
