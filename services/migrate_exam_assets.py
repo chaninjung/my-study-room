@@ -110,6 +110,16 @@ def extract_pai_practice_exam(source: Path) -> dict:
     return json.loads(result.stdout.decode("utf-8"))
 
 
+def extract_pai_extra_questions(source: Path) -> dict:
+    parser = ROOT / "services" / "parse_pai_extra_questions.js"
+    result = subprocess.run(
+        ["node", str(parser), str(source)],
+        check=True,
+        capture_output=True,
+    )
+    return json.loads(result.stdout.decode("utf-8"))
+
+
 def sanitize_hungarian_payload(payload: dict) -> dict:
     replacements = (
         ("A nevem Chanin. / Chanin vagyok.", "A nevem Shanel."),
@@ -283,16 +293,26 @@ def main() -> int:
     if not pai_practice_source:
         raise RuntimeError("PAI_PRACTICE_EXAM_SOURCE_PATH is not set.")
     pai_practice = extract_pai_practice_exam(Path(pai_practice_source).resolve())
+    pai_extra_source = os.getenv("PAI_EXTRA_QUESTIONS_SOURCE_PATH", "").strip()
+    if not pai_extra_source:
+        raise RuntimeError("PAI_EXTRA_QUESTIONS_SOURCE_PATH is not set.")
+    pai_extra = extract_pai_extra_questions(Path(pai_extra_source).resolve())
     assets["pai"]["questions"]["questions"] = [
         item
         for item in assets["pai"]["questions"]["questions"]
         if item.get("source") != "pai-practice-exam-markdown"
-    ] + pai_practice["questions"]
-    assets["pai"]["mocks"]["mocks"] = [pai_practice["mock"]] + pai_practice[
-        "topicMocks"
-    ]
+        and item.get("source") != "pai-ai-generated-lecture-extra"
+    ] + pai_practice["questions"] + pai_extra["questions"]
+    assets["pai"]["mocks"]["mocks"] = (
+        [pai_practice["mock"]]
+        + pai_practice["topicMocks"]
+        + [pai_extra["mock"]]
+    )
     assets["pai"]["questions"]["meta"]["full_practice_questions"] = len(
         pai_practice["questions"]
+    )
+    assets["pai"]["questions"]["meta"]["lecture_extra_questions"] = len(
+        pai_extra["questions"]
     )
     theory_test2_source = os.getenv("THEORY_TEST2_SOURCE_PATH", "").strip()
     theory_test2_extra_source = os.getenv("THEORY_TEST2_EXTRA_SOURCE_PATH", "").strip()

@@ -20,9 +20,11 @@ on:
       - "services/parse_theory_test2.js"
       - "services/parse_theory_test2_extra.js"
       - "services/parse_pai_practice_exam.js"
+      - "services/parse_pai_extra_questions.js"
       - "services/private/theory_test2_practice_mcq.md.enc"
       - "services/private/theory_test2_extra_mcq_L7-L11.md.enc"
       - "services/private/PAI_practice_exam.md.enc"
+      - "services/private/PAI_extra_questions.md.enc"
       - ".github/workflows/exam-assets.yml"
 
 permissions:
@@ -82,6 +84,16 @@ jobs:
             -in services/private/PAI_practice_exam.md.enc \
             -out "$RUNNER_TEMP/private-exams/PAI_practice_exam.md"
           echo "PAI_PRACTICE_EXAM_SOURCE_PATH=$RUNNER_TEMP/private-exams/PAI_practice_exam.md" >> "$GITHUB_ENV"
+
+      - name: Decrypt AI-generated PAI lecture review
+        env:
+          PAI_EXTRA_QUESTIONS_AES_KEY: ${{ secrets.PAI_EXTRA_QUESTIONS_AES_KEY }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 \
+            -pass env:PAI_EXTRA_QUESTIONS_AES_KEY \
+            -in services/private/PAI_extra_questions.md.enc \
+            -out "$RUNNER_TEMP/private-exams/PAI_extra_questions.md"
+          echo "PAI_EXTRA_QUESTIONS_SOURCE_PATH=$RUNNER_TEMP/private-exams/PAI_extra_questions.md" >> "$GITHUB_ENV"
 
       - name: Upload private exam JSON
         run: python services/migrate_exam_assets.py
