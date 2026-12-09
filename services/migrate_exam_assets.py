@@ -100,6 +100,16 @@ def extract_theory_test2_extra(source: Path) -> dict:
     return json.loads(result.stdout.decode("utf-8"))
 
 
+def extract_pai_practice_exam(source: Path) -> dict:
+    parser = ROOT / "services" / "parse_pai_practice_exam.js"
+    result = subprocess.run(
+        ["node", str(parser), str(source)],
+        check=True,
+        capture_output=True,
+    )
+    return json.loads(result.stdout.decode("utf-8"))
+
+
 def sanitize_hungarian_payload(payload: dict) -> dict:
     replacements = (
         ("A nevem Chanin. / Chanin vagyok.", "A nevem Shanel."),
@@ -269,6 +279,23 @@ def main() -> int:
         }),
         "dnd": extract_dnd(dnd_source),
     }
+    pai_practice_source = os.getenv("PAI_PRACTICE_EXAM_SOURCE_PATH", "").strip()
+    if not pai_practice_source:
+        raise RuntimeError("PAI_PRACTICE_EXAM_SOURCE_PATH is not set.")
+    pai_practice = extract_pai_practice_exam(Path(pai_practice_source).resolve())
+    assets["pai"]["questions"]["questions"] = [
+        item
+        for item in assets["pai"]["questions"]["questions"]
+        if item.get("source") != "pai-practice-exam-markdown"
+    ] + pai_practice["questions"]
+    assets["pai"]["mocks"]["mocks"] = [
+        item
+        for item in assets["pai"]["mocks"]["mocks"]
+        if item.get("id") != "pai-full-practice-exam"
+    ] + [pai_practice["mock"]]
+    assets["pai"]["questions"]["meta"]["full_practice_questions"] = len(
+        pai_practice["questions"]
+    )
     theory_test2_source = os.getenv("THEORY_TEST2_SOURCE_PATH", "").strip()
     theory_test2_extra_source = os.getenv("THEORY_TEST2_EXTRA_SOURCE_PATH", "").strip()
     theory_test2_extra = (
