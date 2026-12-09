@@ -2209,6 +2209,38 @@ var CURRICULUM = [
           ko: "실제 시험은 Lovarda lab의 대면 객관식이며 차시당 약 30분입니다. 12/18, 1/15, 1/29 중 최대 두 번 응시할 수 있고 Neptun 사전 등록이 필수입니다. 실제 문항 수·합격선은 공지되지 않았으며, 사이트의 60%는 연습 목표입니다.",
           en: "The real exam is an in-person MCQ in Lovarda lab, about 30 minutes per turn. You may sit at most two of Dec 18, Jan 15 and Jan 29; Neptun registration is mandatory. Its question count and pass mark were not announced; 60% here is only a study target."
         },
+        announcement: {
+          title: { ko: "필기시험 및 Neptun 등록 안내", en: "Written exam and Neptun registration notice" },
+          date: "2026-12-18",
+          lead: {
+            ko: "PAI 필기시험은 대면 객관식으로 Lovarda lab에서 진행됩니다. Neptun 코드 첫 글자에 따라 1차 또는 2차에 응시하며, 세 날짜 중 최대 두 번만 신청할 수 있습니다.",
+            en: "The PAI written exam is an in-person multiple-choice exam in Lovarda lab. Your turn is determined by the first letter of your Neptun code, and you may register for at most two of the three dates."
+          },
+          items: {
+            ko: [
+              "A–J 코드는 1차시, K–Z 코드는 2차시입니다. 각 차시는 약 30분이며 Z 코드는 전체 시작 30분 후 도착하면 됩니다.",
+              "시험 날짜: 12/18 14:00–15:30, 1/15 11:30–13:00, 1/29 11:30–13:00입니다.",
+              "세 날짜 중 최대 두 번 응시할 수 있습니다(본시험 + 재시험). 세 번 모두는 허용되지 않습니다.",
+              "Neptun 등록은 시험 약 48시간 전에 닫힙니다. 미등록이면 시험에 참여하거나 성적을 받을 수 없습니다. 현재 Neptun 등록이 가능하므로 잊지 말고 신청하세요.",
+              "외부 도움·AI·USB 사용은 금지됩니다. 시험 브라우저 창 하나만 열고 시험 화면 밖을 클릭하면 안 됩니다. 부정행위는 자동 과목 낙제입니다.",
+              "마지막 강의와 퀴즈는 온라인으로 진행됩니다. 예상 질문은 교수님이 첨부한 questions.pdf 자료를 기준으로 준비하세요."
+            ],
+            en: [
+              "Neptun codes A–J take turn 1; K–Z take turn 2. Each turn lasts about 30 minutes, and turn 2 may arrive 30 minutes after the official start.",
+              "Exam dates: Dec 18, 14:00–15:30; Jan 15, 11:30–13:00; Jan 29, 11:30–13:00.",
+              "You may participate in at most two exams (exam and retake); all three attempts are not allowed.",
+              "Neptun registration closes about 48 hours before each exam. Without registration you cannot participate or receive a grade. Registration is now available.",
+              "No external help, AI, or USB devices. Keep only the exam browser window open and do not click outside it. Cheating automatically means failing the course.",
+              "The last lecture and quiz are online. Prepare using the questions.pdf announced by the lecturer."
+            ]
+          }
+        },
+        resources: [
+          {
+            label: { ko: "교수님 예상 질문 PDF", en: "Lecturer's anticipated questions PDF" },
+            href: "https://ikelte.sharepoint.com/sites/PAI2026/Megosztott%20dokumentumok/General/questions.pdf"
+          }
+        ],
         open: true,
         sections: [
           { id: "all", label: { ko: "전체 종합", en: "Comprehensive" }, scope: "all", ready: true, exam: { questions: 20, minutes: 30, pass: 12, numpy: 0 } },
