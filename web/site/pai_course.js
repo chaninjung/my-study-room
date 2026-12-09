@@ -21,6 +21,7 @@
   function promptListHtml(lang) {
     if (!window.__PAI_QUESTION_DATA__ || !window.__PAI_QUESTION_DATA__.questions) return "";
     var qs = window.__PAI_QUESTION_DATA__.questions;
+    qs = qs.filter(function (q) { return !q.mockOnly; });
     if (currentScope !== "all") {
       qs = qs.filter(function (q) { return q.scope === currentScope; });
     }
