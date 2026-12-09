@@ -288,12 +288,9 @@ def main() -> int:
         for item in assets["pai"]["questions"]["questions"]
         if item.get("source") != "pai-practice-exam-markdown"
     ] + pai_practice["questions"]
-    assets["pai"]["mocks"]["mocks"] = [
-        item
-        for item in assets["pai"]["mocks"]["mocks"]
-        if item.get("id") != "pai-full-practice-exam"
-        and not item.get("id", "").startswith("pai-topic-")
-    ] + [pai_practice["mock"]] + pai_practice["topicMocks"]
+    assets["pai"]["mocks"]["mocks"] = [pai_practice["mock"]] + pai_practice[
+        "topicMocks"
+    ]
     assets["pai"]["questions"]["meta"]["full_practice_questions"] = len(
         pai_practice["questions"]
     )
