@@ -28,7 +28,9 @@ These pages are available without an account:
   - Natural page scrolling and a full-document “open in new tab” option
 - English is the default; the language button switches Theory Study to Korean when a Korean version exists.
 
-![Basic AI lessons](docs/images/theory-ai.png)
+Below, Theory Study lessons are part of the same learning workflow as the course rooms, where students can move from reading and visual concepts into timed exam practice.
+
+![Practice exam interface](docs/images/exam-practice.png)
 
 Mathematics and Python Theory cards are present as upcoming public-study areas.
 
