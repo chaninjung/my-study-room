@@ -6616,8 +6616,9 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     const theory2LectureMocks = sc === "t2" && MOCKS
       ? scopedMocks().filter(function (m) { return m.id.indexOf("t2-extra-lecture-") === 0; })
       : [];
+    const theory2LectureTitle = LANG === "ko" ? "강의별 예상문제" : "Lecture predicted questions";
     const theory2LecturePanel = theory2LectureMocks.length
-      ? panel(t("grp.quick"), theory2LectureMocks.map(function (m) {
+      ? panel(theory2LectureTitle, theory2LectureMocks.map(function (m) {
           return '<div class="rowGrid"><span class="name">' + esc(mockLabel(m)) + '</span>' +
             '<span class="muted">' + esc(m.minutes + " min · " + m.pass + " pass") + "</span>" +
             '<span class="grow"></span><button class="btn sm primary" data-mock="' +
