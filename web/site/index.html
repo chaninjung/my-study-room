@@ -4037,6 +4037,9 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
   }
   function noticeShouldShow() {
     if (noticeClosed || !configured || auth) return false;   /* 꺼짐 · 로그인됨 · 이번 방문에서 닫음 → 안 띄움 */
+    try {
+      if (String(window.location.hash || "").indexOf("#theory") === 0) return false;
+    } catch (e) { /* ignore */ }
     return CORE.noticeDue(readNotice(), Date.now());
   }
   /* 아이콘 (이모지 대신 최소 SVG) — 공지 카드용 */
@@ -4182,6 +4185,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     setStrings: setStrings,
     render: render,
     configured: function () { return configured; },
+    dismissNotice: closeNotice,
     signedIn: function () { return !!auth; },
     user: function () { return auth ? { nick: auth.nick, user_id: auth.user_id } : null; },
     status: function () { return status; },
@@ -4239,9 +4243,11 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
 </script>
 <link rel="stylesheet" href="ai_course.css">
 <link rel="stylesheet" href="pai_course.css">
+<link rel="stylesheet" href="theory_study.css">
 <script src="ai_vocabulary.js"></script>
 <script src="ai_course.js"></script>
 <script src="pai_course.js?v=20261209-pai-extra-lecture"></script>
+<script src="theory_study.js"></script>
 <script id="app-logic">
 /* ===== app.js — 시험 대비 문제 앱 (vanilla JS, DOM) ===== */
 (function () {
@@ -4591,6 +4597,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
   let COURSE_ID = "";        /* 과목 상세 페이지에서 보고 있는 과목 id */
   let COURSE_TAB = "about";  /* 과목 상세 탭: about | mock | learners */
   let COURSE_SECTION = "";   /* 과목 단원(섹션) id — 이론1/이론2/코딩/오럴. 비면 그 과목의 첫 단원 */
+  let THEORY_CATEGORY = "ai";
   let APP_READY = false;     /* 부팅 전 주소 정리는 replace, 부팅 후 앱 내 이동은 push(뒤로가기 지원) */
   const LEC_ORDER = ["Lecture 1", "Lecture 2", "Lecture 3", "Lecture 4", "Lecture 5", "Lecture 6", "Lecture 7", "NumPy"];
 
@@ -4653,15 +4660,20 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     /* 탐색 화면으로 이동 = 진행 중인 시험 세션 종료 */
     if (timerId) { clearInterval(timerId); timerId = null; }
     S = null;
+    if (view === "theory" && window.__sync && typeof window.__sync.dismissNotice === "function") {
+      window.__sync.dismissNotice();
+    }
+    if (view !== "theory" && window.__TheoryStudy) window.__TheoryStudy.stop();
     VIEW = view;
-    const isLib = (view === "library");
+    const isLib = (view === "library" || view === "theory");
     const isDash = (view === "dashboard");
     const isCourse = (view === "course");
     setView(isDash ? "dashboard" : (isLib ? "library" : (isCourse ? "course" : "browse")));
     closeSidebar();
     renderSidebar();
     renderView();
-    if (isLib) setCrumb(t("lib.title"));
+    if (view === "theory") setCrumb("Theory Study");
+    else if (isLib) setCrumb(t("lib.title"));
     else if (isDash) setCrumb(t("dash.dashboard"));
     else if (isCourse) { const cc = currentCourse(); setCrumb(label(cc.sem.label) + " › " + label(cc.course.label)); }
     else {
@@ -4675,6 +4687,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     refreshPool();                     /* 단원(이론1/이론2) 범위에 맞게 문제 풀 갱신 */
     if (VIEW === "dashboard") return renderDashboard();
     if (VIEW === "library") return renderLibrary();
+    if (VIEW === "theory") return renderTheory();
     if (VIEW === "course") return renderCourse();
     if (VIEW === "random") return renderRandom();
     if (VIEW === "mocks") return renderMocks();
@@ -4791,6 +4804,9 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     root.querySelectorAll("[data-libsem]").forEach(function (b) {
       b.onclick = function () { LIB_SEM = b.getAttribute("data-libsem"); LIB_Q = ""; renderLibraryGrid(); };
     });
+    root.querySelectorAll("[data-theory-category]").forEach(function (b) {
+      b.onclick = function () { openTheory(b.getAttribute("data-theory-category")); };
+    });
     root.querySelectorAll(".libCoverImg").forEach(function (img) {
       img.onerror = function () { try { img.style.display = "none"; } catch (e) { /* ignore */ } };
     });
@@ -4860,7 +4876,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
         LIB_SVG.chevR + "</button></div>") +
       '<div class="' + (all ? "libGridAll" : "libRow") + '" id="libGrid">' + h.grid + "</div>" +
       (all ? "" : libRowNavHtml()) +
-      (locked() ? '<div class="libHint">' + esc(t("lib.signInHint")) + "</div>" : "") +
+      (window.__TheoryStudy ? window.__TheoryStudy.sectionHtml(LANG) : "") +
       "</div>";
     const q0 = el("libSearch");
     if (q0) q0.oninput = function () { LIB_Q = q0.value; renderLibraryGrid(); };
@@ -4876,6 +4892,17 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     if (rn) rn.onclick = function () { scrollBox("libGrid", 1); };
     wireLibrary(app);
     syncRowNav();
+  }
+  function openTheory(categoryId) {
+    THEORY_CATEGORY = categoryId || "ai";
+    go("theory");
+  }
+  function renderTheory() {
+    if (!window.__TheoryStudy) { go("library"); return; }
+    app.innerHTML = '<div class="libWrap"><div id="theoryHost"></div></div>';
+    window.__TheoryStudy.render(el("theoryHost"), THEORY_CATEGORY, LANG);
+    const back = app.querySelector("[data-theory-back]");
+    if (back) back.onclick = function () { go("library"); };
   }
 
   /* ================= 과목 상세 페이지 (인프런풍 코스 페이지) =================
@@ -5513,6 +5540,14 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
   function viewFromHash() {
     let h = "";
     try { h = String((window.location && window.location.hash) || "").replace(/^#/, ""); } catch (e) { h = ""; }
+    if (h === "theory") { THEORY_CATEGORY = "ai"; return "theory"; }
+    if (h.indexOf("theory/") === 0) {
+      const category = h.slice("theory/".length);
+      THEORY_CATEGORY = (window.__TheoryStudy && window.__TheoryStudy.categories.some(function (c) {
+        return c.id === category;
+      })) ? category : "ai";
+      return "theory";
+    }
     const slash = h.indexOf("/");
     if (slash !== -1) {
       /* #deepnetworkdevelopment/learning · #dnd/bank → 그 과목의 화면
@@ -5544,6 +5579,8 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
       if (view === "course") {
         /* 과목 상세 페이지는 #course 대신 과목 slug(#dnd · #deepnetworkdevelopment)로 남긴다 */
         target = COURSE_ID ? courseSlug(COURSE_ID) : "course";
+      } else if (view === "theory") {
+        target = "theory/" + (THEORY_CATEGORY || "ai");
       } else if (view === "library" || view === "dashboard") {
         target = view;
       } else if (viewIds().indexOf(view) !== -1) {
@@ -7743,6 +7780,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     } else {
       renderSidebar();
       renderView();
+      if (VIEW === "theory") { setCrumb("Theory Study"); return; }
       if (VIEW === "library") { setCrumb(t("lib.title")); return; }
       const c = currentCourse();
       setCrumb(label(c.sem.label) + " › " + label(c.course.label) + " › " + viewTitle());
@@ -7817,7 +7855,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
       const id = PENDING_COURSE;
       PENDING_COURSE = "";
       enterCourse(id);                       /* 로그인하면 들어가려던 과목으로 */
-    } else if (!isIn && VIEW !== "library") {
+    } else if (!isIn && VIEW !== "library" && VIEW !== "theory") {
       go("library");                          /* 로그아웃하면 카탈로그로 */
     }
   };
@@ -7847,14 +7885,14 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
        로그인 전에는 과목 화면으로 바로 들어갈 수 없다(게이트). */
     const hv = viewFromHash();
     resolveData();
-    if (syncOn()) go(locked() ? "library" : (hv || "library"));
+    if (syncOn()) go(locked() && hv !== "theory" ? "library" : (hv || "library"));
     else go(hv || "overview");
     APP_READY = true;                 /* 이후 앱 내 이동은 뒤로가기가 되도록 pushState 로 남긴다 */
     if (window.addEventListener) {
       const onHashNav = function () {
         const v = viewFromHash();
         resolveData();
-        if (v && v !== VIEW) go(syncOn() && locked() && v !== "library" ? "library" : v);
+        if (v && v !== VIEW) go(syncOn() && locked() && v !== "library" && v !== "theory" ? "library" : v);
       };
       window.addEventListener("hashchange", onHashNav);
       window.addEventListener("popstate", onHashNav);   /* pushState 항목을 뒤/앞으로 이동할 때 */
@@ -7875,6 +7913,8 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     renderSidebar: renderSidebar,
     /* 라이브러리(과목 카탈로그) + 로그인 게이트 — 테스트용 노출 */
     library: renderLibrary,
+    theory: renderTheory,
+    openTheory: openTheory,
     dashboard: renderDashboard,
     course: renderCourse,
     setCourseTab: function (k) { COURSE_TAB = k; renderCourse(); },

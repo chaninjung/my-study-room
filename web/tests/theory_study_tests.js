@@ -1,0 +1,47 @@
+/* Public Theory Study route and animation integration checks. Run: node web/tests/theory_study_tests.js */
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const ROOT = path.join(__dirname, "..");
+const site = path.join(ROOT, "site");
+let pass = 0, fail = 0;
+function ok(name, condition, detail) {
+  if (condition) { pass++; console.log("PASS  " + name); }
+  else { fail++; console.error("FAIL  " + name + (detail === undefined ? "" : " -> " + JSON.stringify(detail))); }
+}
+const context = {
+  window: {},
+  console,
+  Set,
+  Math,
+  Number,
+  String,
+  clearInterval: function () {},
+  setInterval: function () { return 1; }
+};
+vm.createContext(context);
+vm.runInContext(fs.readFileSync(path.join(site, "theory_study.js"), "utf8"), context);
+const api = context.window.__TheoryStudy;
+ok("공개 학습 API 노출", !!api);
+ok("AI/Data Science/Mathematics/Python 4개 카테고리", api.categories.map(c => c.id).join(",") === "ai,data-science,mathematics,python");
+const cards = api.sectionHtml("ko");
+ok("홈 섹션 제목과 공개 안내", cards.includes("Theory Study") && cards.includes("무료 공개"));
+ok("홈에 네 개 카테고리 카드", (cards.match(/data-theory-category=/g) || []).length === 4);
+const host = { innerHTML: "", querySelectorAll: function () { return []; } };
+api.render(host, "ai", "en");
+ok("AI 공개 페이지 intro와 학습 주제", host.innerHTML.includes("BASIC AI") && host.innerHTML.includes("Artificial Intelligence") && host.innerHTML.includes("SEARCH ALGORITHMS"));
+ok("탐색 알고리즘 7개 패널", ["BFS", "DFS", "Backtracking", "Dijkstra", "A*", "Hill climbing", "Minimax"].every(name => host.innerHTML.includes(name)));
+ok("애니메이션 7개 canvas", (host.innerHTML.match(/data-theory-canvas=/g) || []).length === 7);
+api.render(host, "mathematics", "ko");
+ok("준비 중 카테고리 페이지", host.innerHTML.includes("Mathematics") && host.innerHTML.includes("곧 더 많은 개념 강의"));
+const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
+ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css"') && html.includes('src="theory_study.js"'));
+ok("홈 라이브러리에 공개 섹션 삽입", html.includes("window.__TheoryStudy.sectionHtml(LANG)"));
+ok("로그인 안내 문구 자리에 공개 섹션 배치", !html.includes('(locked() ? \'<div class="libHint">'));
+ok("로그인 게이트에서 theory 경로 허용", html.includes('locked() && hv !== "theory"') && html.includes('v !== "library" && v !== "theory"'));
+ok("공개 학습 해시 라우팅", html.includes('h.indexOf("theory/") === 0') && html.includes('"theory/" + (THEORY_CATEGORY || "ai")'));
+ok("로그아웃 후 공개 theory 유지", html.includes('VIEW !== "library" && VIEW !== "theory"'));
+const appMatch = html.match(/<script id="app-logic">([\s\S]*?)<\/script>\s*<div id="syncHost"/);
+ok("인라인 app JavaScript 문법", (() => { try { new Function(appMatch && appMatch[1]); return true; } catch (e) { console.error(e.message); return false; } })());
+console.log("\nTHEORY TEST SUMMARY: " + pass + " PASS / " + fail + " FAIL");
+process.exitCode = fail ? 1 : 0;
