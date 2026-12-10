@@ -19,10 +19,12 @@ on:
       - "services/migrate_exam_assets.py"
       - "services/parse_theory_test2.js"
       - "services/parse_theory_test2_extra.js"
+      - "services/parse_theory_test2_lecture12.js"
       - "services/parse_pai_practice_exam.js"
       - "services/parse_pai_extra_questions.js"
       - "services/private/theory_test2_practice_mcq.md.enc"
       - "services/private/theory_test2_extra_mcq_L7-L11.md.enc"
+      - "services/private/theory_test2_lecture12_practice_mcq.md.enc"
       - "services/private/PAI_practice_exam.md.enc"
       - "services/private/PAI_extra_questions.md.enc"
       - ".github/workflows/exam-assets.yml"
@@ -74,6 +76,16 @@ jobs:
             -in services/private/theory_test2_extra_mcq_L7-L11.md.enc \
             -out "$RUNNER_TEMP/private-exams/theory_test2_extra_mcq_L7-L11.md"
           echo "THEORY_TEST2_EXTRA_SOURCE_PATH=$RUNNER_TEMP/private-exams/theory_test2_extra_mcq_L7-L11.md" >> "$GITHUB_ENV"
+
+      - name: Decrypt private Theory test 2 Lecture 12 practice
+        env:
+          THEORY_TEST2_LECTURE12_AES_KEY: ${{ secrets.THEORY_TEST2_LECTURE12_AES_KEY }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 \
+            -pass env:THEORY_TEST2_LECTURE12_AES_KEY \
+            -in services/private/theory_test2_lecture12_practice_mcq.md.enc \
+            -out "$RUNNER_TEMP/private-exams/theory_test2_lecture12_practice_mcq.md"
+          echo "THEORY_TEST2_LECTURE12_SOURCE_PATH=$RUNNER_TEMP/private-exams/theory_test2_lecture12_practice_mcq.md" >> "$GITHUB_ENV"
 
       - name: Decrypt private PAI full practice exam
         env:
