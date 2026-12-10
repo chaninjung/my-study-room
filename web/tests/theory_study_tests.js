@@ -37,7 +37,7 @@ ok("애니메이션 7개 canvas", (host.innerHTML.match(/data-theory-canvas=/g) 
 api.render(host, "mathematics", "ko");
 ok("준비 중 카테고리 페이지", host.innerHTML.includes("Mathematics") && host.innerHTML.includes("곧 더 많은 개념 강의"));
 const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
-ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css?v=20261210-ds-cover"') && html.includes('src="theory_study.js?v=20261210-ds-cover"'));
+ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css?v=20261210-ai-basic-cover"') && html.includes('src="theory_study.js?v=20261210-ai-basic-cover"'));
 ok("AI 카드는 전용 이미지 사용", fs.readFileSync(path.join(site, "theory_study.js"), "utf8").includes("assets/courses/ai_theory.png") && fs.existsSync(path.join(site, "assets", "courses", "ai_theory.png")));
 ok("Data Science 카드는 전용 이미지 사용", fs.readFileSync(path.join(site, "theory_study.js"), "utf8").includes("assets/courses/data_science_theory.png") && fs.existsSync(path.join(site, "assets", "courses", "data_science_theory.png")));
 ok("홈 라이브러리에 공개 섹션 삽입", html.includes("window.__TheoryStudy.sectionHtml(LANG)"));
