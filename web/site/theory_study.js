@@ -3,13 +3,13 @@
   "use strict";
   var timer = null;
   var categories = [
-    { id: "ai", icon: "AI", className: "ai", title: "Artificial Intelligence", ko: "인공지능",
+    { id: "ai", icon: "AI", className: "ai", image: "assets/courses/pai.jpg", title: "Artificial Intelligence", ko: "인공지능",
       desc: { ko: "탐색, 에이전트, 학습의 핵심 개념", en: "Core ideas in search, agents, and learning" }, ready: true },
-    { id: "data-science", icon: "DS", className: "data", title: "Data Science", ko: "데이터 과학",
+    { id: "data-science", icon: "DS", className: "data", image: "assets/courses/ids_cover.jpg", title: "Data Science", ko: "데이터 과학",
       desc: { ko: "데이터 분석과 모델 평가의 기초", en: "Foundations of analysis and model evaluation" } },
-    { id: "mathematics", icon: "∑", className: "math", title: "Mathematics", ko: "수학",
+    { id: "mathematics", icon: "∑", className: "math", image: "assets/courses/dnd.jpg", title: "Mathematics", ko: "수학",
       desc: { ko: "AI와 컴퓨팅에 필요한 수학 개념", en: "Mathematical ideas behind AI and computing" } },
-    { id: "python", icon: "Py", className: "python", title: "Python", ko: "파이썬",
+    { id: "python", icon: "Py", className: "python", image: "assets/courses/aihe.jpg", title: "Python", ko: "파이썬",
       desc: { ko: "알고리즘 구현을 위한 파이썬 기초", en: "Python foundations for algorithmic thinking" } }
   ];
   function local(lang, ko, en) { return lang === "en" ? en : ko; }
@@ -23,11 +23,12 @@
       esc(local(lang, "로그인 없이 읽고 배우는 개념 학습 자료", "Concept lessons you can study without signing in")) +
       '</p></div><span class="theoryPublic">● ' + esc(local(lang, "무료 공개", "Public")) + '</span></div>' +
       '<div class="theoryGrid">' + categories.map(function (cat) {
-        return '<button class="theoryCard ' + cat.className + '" type="button" data-theory-category="' + cat.id + '">' +
-          '<span class="theoryCardIcon">' + cat.icon + '</span><h3>' + esc(cat.title) + '</h3>' +
-          '<p>' + esc(cat.desc[lang] || cat.desc.ko) + '</p><span class="theoryCardMeta"><span>' +
-          (cat.ready ? "Basic " + cat.icon : esc(local(lang, "준비 중", "Coming soon"))) +
-          '</span><span>→</span></span></button>';
+        return '<button class="libCard theoryCard ' + cat.className + '" type="button" data-theory-category="' + cat.id + '">' +
+          '<div class="libCover theoryCover"><img class="libCoverImg" src="' + esc(cat.image) + '" alt="" loading="lazy"></div>' +
+          '<div class="libBody"><div class="libTitle">' + esc(cat.title) + '</div>' +
+          '<div class="libSub">' + esc(cat.desc[lang] || cat.desc.ko) + '</div>' +
+          '<div class="libFoot"><span>' + (cat.ready ? "Basic AI" : esc(local(lang, "준비 중", "Coming soon"))) +
+          '</span><span class="theoryPublicMini">' + esc(local(lang, "공개", "Public")) + '</span></div></div></button>';
       }).join("") + '</div></section>';
   }
   function pageHeader(lang) {
