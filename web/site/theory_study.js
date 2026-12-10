@@ -173,6 +173,81 @@
           : "Clustering groups examples; autoencoders compress; denoising restores a clean signal; generation samples new points from a learned distribution.") +
       '</div></div></details>';
   }
+  function dndSummaryLessonHtml(lang) {
+    var ko = lang === "ko";
+    var sections = [
+      {
+        number: "01",
+        title: "Theory 1",
+        en: [
+          "Main supervised-learning tasks: regression and classification",
+          "Hypothesis function, parameters, loss function, and gradient descent",
+          "Linear and logistic regression (artificial neuron)",
+          "Fully connected neural layers and MLP architectures",
+          "Overfitting and its management",
+          "Computational graphs and backpropagation for efficient gradients in neural networks"
+        ],
+        ko: [
+          "지도학습의 주요 과제: 회귀와 분류",
+          "가설 함수, 파라미터, 손실 함수와 경사 하강법",
+          "선형 회귀와 로지스틱 회귀(인공 뉴런)",
+          "완전연결 신경망 층과 MLP 구조",
+          "과적합과 이를 다루는 방법",
+          "복잡한 신경망의 효율적인 그래디언트 계산을 위한 계산 그래프와 역전파"
+        ]
+      },
+      {
+        number: "02",
+        title: "Theory 2",
+        en: [
+          "Convolution and pooling layers; convolutional neural networks",
+          "Transfer learning, pre-training, and fine-tuning",
+          "Gradient instability in deep networks: BatchNorm and residual networks",
+          "Sequence processing with recurrent and attention-based networks",
+          "Transformer networks and their components",
+          "The goal of unsupervised learning and autoencoder neural networks"
+        ],
+        ko: [
+          "합성곱·풀링 층과 합성곱 신경망",
+          "전이학습, 사전학습, 미세조정",
+          "심층 신경망의 기울기 불안정 문제와 BatchNorm·잔차 연결",
+          "순환·어텐션 기반 신경망을 이용한 시퀀스 처리",
+          "트랜스포머 네트워크와 구성 요소",
+          "비지도학습의 목표와 오토인코더 신경망"
+        ]
+      },
+      {
+        number: "03",
+        title: "Practice",
+        en: [
+          "Array programming with NumPy and PyTorch",
+          "Software for implementing neural networks: PyTorch"
+        ],
+        ko: [
+          "NumPy와 PyTorch를 이용한 배열 프로그래밍",
+          "신경망 구현 소프트웨어: PyTorch"
+        ]
+      }
+    ];
+    return '<details class="theoryLesson dndSummaryLesson"><summary class="theoryLessonSummary"><span class="theoryLessonNo">LESSON 4</span>' +
+      '<span class="theoryLessonTitle"><b>DND Semester Summary</b><small>' + esc(ko
+        ? "Deep Network Development 이론과 실습 전체 흐름"
+        : "The full Theory and Practice roadmap of Deep Network Development") + '</small></span>' +
+      '<span class="theoryLessonToggle" aria-hidden="true"></span></summary><div class="theoryLessonBody">' +
+      '<div class="dndSummaryIntro">' + esc(ko
+        ? "DND 수업이 어떤 순서로 쌓이는지 한 번에 보는 학기 요약입니다."
+        : "A compact semester map showing how the DND course builds from foundations to deep models and implementation.") +
+      '</div><div class="dndSummaryGrid">' + sections.map(function (section) {
+        var items = section[ko ? "ko" : "en"].map(function (item) {
+          return '<li><span aria-hidden="true">✓</span><span>' + esc(item) + '</span></li>';
+        }).join("");
+        return '<article class="dndSummaryCard"><span class="dndSummaryNo">' + section.number + '</span><h3>' +
+          section.title + '</h3><ul>' + items + '</ul></article>';
+      }).join("") + '</div><p class="dndSummaryFoot">' + esc(ko
+        ? "학습 흐름: 기본 회귀·분류 → 심층 신경망과 트랜스포머 → NumPy/PyTorch 구현"
+        : "Study path: regression and classification → deep networks and Transformers → NumPy/PyTorch implementation") +
+      '</p></div></details>';
+  }
   function aiHtml(lang) {
     return pageHeader(lang) +
       '<section class="theoryHero"><span class="theoryEyebrow">BASIC AI · OPEN LESSON</span><h1>Artificial Intelligence</h1>' +
@@ -180,7 +255,7 @@
         "AI는 경험이나 규칙을 이용해 문제 상태를 판단하고, 가능한 행동을 고르며, 원하는 목표에 도달하는 시스템을 연구합니다. 시험보다 먼저, 알고리즘이 무엇을 기준으로 선택하는지 그림으로 이해해 보세요.",
         "AI studies systems that use experience or rules to evaluate states, choose actions, and reach goals. Before exam questions, build an intuition for what each algorithm uses to make its next choice.")) +
       '</p><div class="theoryHeroTags"><span>State space</span><span>Search</span><span>Heuristics</span><span>Games</span><span>Visual learning</span></div></section>' +
-      searchAnimationHtml(lang) + transformerLessonHtml(lang) + unsupervisedLessonHtml(lang) + '</div>';
+      searchAnimationHtml(lang) + transformerLessonHtml(lang) + unsupervisedLessonHtml(lang) + dndSummaryLessonHtml(lang) + '</div>';
   }
   function comingSoonHtml(category, lang) {
     return pageHeader(lang) + '<section class="theoryEmpty"><span class="theoryEmptyIcon">' + esc(category.icon) +
