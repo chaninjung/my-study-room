@@ -80,5 +80,6 @@ const appMatch = html.match(/<script id="app-logic">([\s\S]*?)<\/script>\s*<div 
 ok("인라인 app JavaScript 문법", (() => { try { new Function(appMatch && appMatch[1]); return true; } catch (e) { console.error(e.message); return false; } })());
 ok("Lecture 예상문제는 Lecture 7부터 오름차순", html.includes("lectureOf(a) - lectureOf(b)") && html.indexOf("lectureOf(a) - lectureOf(b)") < html.indexOf("theory2LecturePanel"));
 ok("DND ABOUT에 학기 요약 연결", html.includes('c.id === "dnd" && window.__TheoryStudy') && html.includes("window.__TheoryStudy.dndSummaryHtml(LANG)"));
+ok("MTAI 과목 전용 이미지 연결", html.includes('id: "mtai"') && html.includes('image: "assets/courses/mtai.png"') && fs.existsSync(path.join(site, "assets", "courses", "mtai.png")));
 console.log("\nTHEORY TEST SUMMARY: " + pass + " PASS / " + fail + " FAIL");
 process.exitCode = fail ? 1 : 0;
