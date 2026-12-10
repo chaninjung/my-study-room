@@ -49,5 +49,6 @@ ok("공개 학습 해시 라우팅", html.includes('h.indexOf("theory/") === 0')
 ok("로그아웃 후 공개 theory 유지", html.includes('VIEW !== "library" && VIEW !== "theory"'));
 const appMatch = html.match(/<script id="app-logic">([\s\S]*?)<\/script>\s*<div id="syncHost"/);
 ok("인라인 app JavaScript 문법", (() => { try { new Function(appMatch && appMatch[1]); return true; } catch (e) { console.error(e.message); return false; } })());
+ok("Lecture 예상문제는 Lecture 7부터 오름차순", html.includes("lectureOf(a) - lectureOf(b)") && html.indexOf("lectureOf(a) - lectureOf(b)") < html.indexOf("theory2LecturePanel"));
 console.log("\nTHEORY TEST SUMMARY: " + pass + " PASS / " + fail + " FAIL");
 process.exitCode = fail ? 1 : 0;
