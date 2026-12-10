@@ -6,7 +6,7 @@
 
 ![My Study Room home](docs/images/study-room-home-2026.png)
 
-![Course practice screen](docs/images/study-room-exam-2026.png)
+![Course practice screen](docs/images/study-room-exam-2026-blurred.png)
 
 ## Why this site exists
 

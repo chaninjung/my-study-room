@@ -41,6 +41,7 @@ ok("Lesson 3도 기본 접힘", host.innerHTML.includes('<details class="theoryL
 ok("Basic AI에는 DND Lesson이 없음", !host.innerHTML.includes("DND Semester Summary"));
 const dndSummary = api.dndSummaryHtml("en");
 ok("DND About 요약의 세 영역", dndSummary.includes("Deep Network Development Semester Summary") && dndSummary.includes("Theory 1") && dndSummary.includes("Theory 2") && dndSummary.includes("Practice"));
+ok("DND Summary 닫는 태그가 ABOUT 구조를 유지", dndSummary.endsWith("</p></section>") && !dndSummary.includes("</details>"));
 ok("DND Summary 핵심 주제 포함", dndSummary.includes("BatchNorm") && dndSummary.includes("backpropagation") && dndSummary.includes("NumPy and PyTorch"));
 ok("RLHF Lesson 4의 네 단계", host.innerHTML.includes("LESSON 4") && ["Pre-training", "Supervised fine-tuning", "Train the critic / reward model", "RL fine-tuning"].every(name => host.innerHTML.includes(name)));
 ok("RLHF 근사 수치와 한 줄 요약", host.innerHTML.includes("~400B tokens") && host.innerHTML.includes("ONE-LINE SUMMARY") && host.innerHTML.includes("All quantities are approximate"));
@@ -65,7 +66,7 @@ const dataScienceKo = { innerHTML: "", querySelectorAll: function () { return []
 api.render(dataScienceKo, "data-science", "ko");
 ok("Data Science 한국어 원문 경로", dataScienceKo.innerHTML.includes("part-1-ko.html") && dataScienceKo.innerHTML.includes("part-2-ko.html"));
 const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
-ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css?v=20261210-lessons-fix"') && html.includes('src="theory_study.js?v=20261210-lessons-fix"'));
+ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css?v=20261210-dnd-layout-fix"') && html.includes('src="theory_study.js?v=20261210-dnd-layout-fix"'));
 ok("Big Data 원본 4개 파일 보존", [["part-1-en.html", "BIG_DATA_분석-1_EN.html"], ["part-2-en.html", "BIG_DATA_분석-2_EN.html"], ["part-1-ko.html", "BIG_DATA_분석-1_KO.html"], ["part-2-ko.html", "BIG_DATA_분석-2_KO.html"]].every(pair => {
   const copied = fs.readFileSync(path.join(site, "theory", "big-data", pair[0]));
   const original = fs.readFileSync(path.join("C:", "Users", "ktrau", "Downloads", pair[1]));

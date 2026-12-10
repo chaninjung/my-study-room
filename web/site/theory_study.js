@@ -246,7 +246,7 @@
       }).join("") + '</div><p class="dndSummaryFoot">' + esc(ko
         ? "학습 흐름: 기본 회귀·분류 → 심층 신경망과 트랜스포머 → NumPy/PyTorch 구현"
         : "Study path: regression and classification → deep networks and Transformers → NumPy/PyTorch implementation") +
-      '</p></div></details>';
+      '</p></section>';
   }
   function rlhfLessonHtml(lang) {
     var ko = lang === "ko";
