@@ -112,6 +112,67 @@
       '<tr><td>Encoder-decoder</td><td>Unidirectional decoder</td><td>Task/model dependent</td><td>M → N; translation</td></tr>' +
       '</tbody></table></div><div class="transformerMemory"><span>EXAM SHORTCUT</span><p><b>Generation</b> = decoder-only &nbsp;·&nbsp; <b>No masking</b> = encoder-only &nbsp;·&nbsp; <b>Translation</b> = encoder-decoder</p><small>In short: decoder-only generates with a unidirectional mask; encoder-only uses no mask and is fine-tuned for varied language tasks; encoder-decoder handles M → N tasks such as translation.</small></div></div></details>';
   }
+  function unsupervisedLessonHtml(lang) {
+    var ko = lang === "ko";
+    var words = {
+      intro: ko
+        ? "라벨 없이 데이터 구조를 찾아 네 가지 서로 다른 과제를 수행합니다. 아래 슬라이더와 버튼을 직접 움직여 보세요."
+        : "Without labels, the model discovers structure in data through four different tasks. Move each slider or button to explore the behavior.",
+      iteration: ko ? "반복" : "iteration",
+      code: ko ? "코드 크기 k" : "code size k",
+      next: ko ? "다음 숫자" : "next digit",
+      noise: ko ? "노이즈" : "noise",
+      draw: ko ? "새 샘플 생성" : "draw new samples",
+      real: ko ? "학습 숫자" : "training digits",
+      generated: ko ? "생성 숫자" : "generated digits"
+    };
+    function task(title, taskEn, taskKo, body) {
+      return '<article class="unsupervisedTask"><div class="unsupervisedTaskHead"><span>INTERACTIVE</span><h3>' +
+        title + '</h3></div><p class="unsupervisedTaskText">' + esc(ko ? taskKo : taskEn) + '</p>' + body + '</article>';
+    }
+    return '<details class="theoryLesson unsupervisedLesson"><summary class="theoryLessonSummary"><span class="theoryLessonNo">LESSON 3</span>' +
+      '<span class="theoryLessonTitle"><b>Unsupervised Learning</b><small>' + esc(ko
+        ? "Clustering, compression, denoising, sample generation"
+        : "Clustering, compression, denoising, sample generation") + '</small></span>' +
+      '<span class="theoryLessonToggle" aria-hidden="true"></span></summary><div class="theoryLessonBody">' +
+      '<p class="transformerLead">' + words.intro + '</p><div class="unsupervisedGrid">' +
+      task("1. Clustering",
+        "Assign the same label to similar points. Watch k-means move three centers and refine the cluster assignments.",
+        "비슷한 점에는 같은 라벨을 붙입니다. k-means가 세 중심을 이동하며 클러스터를 정리하는 과정을 확인하세요.",
+        '<div class="unsupervisedCanvasWrap"><canvas id="usCluster" width="380" height="260"></canvas></div>' +
+        '<div class="unsupervisedControl"><label for="usIteration">' + words.iteration + '</label><input id="usIteration" type="range" min="0" max="6" value="0"><output id="usIterationValue">0</output></div>' +
+        '<p class="unsupervisedNote" id="usClusterNote"></p>') +
+      task("2. Autoencoder",
+        "Compress x into a smaller code z (k < n), then reconstruct the closest possible x̂.",
+        "x를 더 작은 코드 z(k &lt; n)로 압축한 뒤 가능한 한 원본에 가깝게 x̂를 복원합니다.",
+        '<div class="digitFlow"><figure><canvas class="digitCanvas" id="usAutoInput" width="8" height="8"></canvas><figcaption>x</figcaption></figure>' +
+        '<span>→</span><div class="codeBars" id="usAutoCode"></div><span>→</span>' +
+        '<figure><canvas class="digitCanvas" id="usAutoOutput" width="8" height="8"></canvas><figcaption>x̂</figcaption></figure></div>' +
+        '<div class="unsupervisedControl"><label for="usCodeSize">' + words.code + '</label><input id="usCodeSize" type="range" min="1" max="20" value="8"><output id="usCodeValue">8</output><button class="unsupervisedButton" id="usAutoNext" type="button">' + words.next + '</button></div>' +
+        '<p class="unsupervisedNote" id="usAutoNote"></p>') +
+      task("3. Denoising autoencoder",
+        "The noisy x′ is the input, while the clean original x is the reconstruction target.",
+        "노이즈가 섞인 x′가 입력이고, 깨끗한 원본 x가 복원 목표입니다.",
+        '<div class="digitFlow three"><figure><canvas class="digitCanvas" id="usDenoiseClean" width="8" height="8"></canvas><figcaption>x · clean</figcaption></figure>' +
+        '<span>→</span><figure><canvas class="digitCanvas" id="usDenoiseNoisy" width="8" height="8"></canvas><figcaption>x′ · noisy</figcaption></figure>' +
+        '<span>→</span><figure><canvas class="digitCanvas" id="usDenoiseOutput" width="8" height="8"></canvas><figcaption>x̂ · output</figcaption></figure></div>' +
+        '<div class="unsupervisedControl"><label for="usNoise">' + words.noise + '</label><input id="usNoise" type="range" min="0" max="100" value="40"><output id="usNoiseValue">0.40</output><button class="unsupervisedButton" id="usDenoiseNext" type="button">' + words.next + '</button></div>' +
+        '<p class="unsupervisedNote" id="usDenoiseNote"></p>') +
+      task("4. Sample generation",
+        "Learn the training distribution, then draw new samples that resemble it. Larger s values move farther from typical data.",
+        "학습 데이터의 분포를 배운 뒤 비슷한 새 샘플을 생성합니다. s가 커질수록 전형적인 데이터에서 멀어집니다.",
+        '<div class="sampleRows"><div><span>' + words.real + '</span><div class="sampleStrip" id="usRealSamples"></div></div><div><span>' +
+        words.generated + '</span><div class="sampleStrip" id="usGeneratedSamples"></div></div></div>' +
+        '<div class="unsupervisedControl"><label for="usScale">s</label><input id="usScale" type="range" min="0" max="35" value="10"><output id="usScaleValue">1.0</output><button class="unsupervisedButton" id="usGenerate" type="button">' + words.draw + '</button></div>' +
+        '<p class="unsupervisedNote">' + (ko
+          ? "s가 0이면 평균 숫자, 1이면 전형적인 숫자, 3 이상이면 가능성 낮은 이상한 그림이 나타납니다."
+          : "At s = 0, draw the average digit; at s = 1, typical digits; above 3, increasingly unlikely and distorted samples.") + '</p>') +
+      '</div><div class="unsupervisedSummary"><b>One concept, four objectives.</b> ' +
+        esc(ko
+          ? "Clustering은 그룹화, autoencoder는 압축, denoising은 깨끗한 신호 복원, generation은 분포에서 새 표본 추출입니다."
+          : "Clustering groups examples; autoencoders compress; denoising restores a clean signal; generation samples new points from a learned distribution.") +
+      '</div></div></details>';
+  }
   function aiHtml(lang) {
     return pageHeader(lang) +
       '<section class="theoryHero"><span class="theoryEyebrow">BASIC AI · OPEN LESSON</span><h1>Artificial Intelligence</h1>' +
@@ -119,7 +180,7 @@
         "AI는 경험이나 규칙을 이용해 문제 상태를 판단하고, 가능한 행동을 고르며, 원하는 목표에 도달하는 시스템을 연구합니다. 시험보다 먼저, 알고리즘이 무엇을 기준으로 선택하는지 그림으로 이해해 보세요.",
         "AI studies systems that use experience or rules to evaluate states, choose actions, and reach goals. Before exam questions, build an intuition for what each algorithm uses to make its next choice.")) +
       '</p><div class="theoryHeroTags"><span>State space</span><span>Search</span><span>Heuristics</span><span>Games</span><span>Visual learning</span></div></section>' +
-      searchAnimationHtml(lang) + transformerLessonHtml(lang) + '</div>';
+      searchAnimationHtml(lang) + transformerLessonHtml(lang) + unsupervisedLessonHtml(lang) + '</div>';
   }
   function comingSoonHtml(category, lang) {
     return pageHeader(lang) + '<section class="theoryEmpty"><span class="theoryEmptyIcon">' + esc(category.icon) +
@@ -311,6 +372,150 @@
         panel.draw(Math.min(frames[index], panel.length));
       });
     }, 120);
+    startUnsupervised(host);
+  }
+  function startUnsupervised(host) {
+    if (!host || !host.querySelector) return;
+    var ko = document.documentElement && document.documentElement.lang === "ko";
+    var byId = function (id) { return host.querySelector("#" + id); };
+    var digitPatterns = [
+      "00111100/01100110/11000011/11000011/11000011/11000011/01100110/00111100",
+      "00111000/01111000/00011000/00011000/00011000/00011000/00011000/01111110",
+      "01111100/11000110/00000110/00001100/00111000/01100000/11000000/11111110",
+      "01111110/00000110/00001100/00111100/00000110/00000110/11000110/01111100",
+      "00111100/01100110/11000011/11000111/01111011/00000011/11000110/01111100",
+      "11111100/11000000/11000000/11111100/00000110/00000110/11000110/01111100",
+      "00111100/01100110/11000011/01111110/11000011/11000011/01100110/00111100"
+    ].map(function (pattern) {
+      return pattern.split("/").join("").split("").map(function (pixel) { return Number(pixel); });
+    });
+    var autoIndex = 0, denoiseIndex = 0;
+    function clamp(value) { return Math.max(0, Math.min(1, value)); }
+    function drawDigit(canvas, pixels, noisy, strength) {
+      if (!canvas) return;
+      var ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 8, 8);
+      for (var y = 0; y < 8; y++) {
+        for (var x = 0; x < 8; x++) {
+          var index = y * 8 + x, value = pixels[index];
+          if (noisy) value += (Math.random() - .5) * strength;
+          value = clamp(value);
+          var shade = Math.round(255 - value * 235);
+          ctx.fillStyle = "rgb(" + shade + "," + shade + "," + shade + ")";
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+    function smoothedDigit(source, amount) {
+      return source.map(function (value, index) {
+        var x = index % 8, y = Math.floor(index / 8), total = value * (2.5 + amount), count = 2.5 + amount;
+        if (x > 0) { total += source[index - 1]; count += 1; }
+        if (x < 7) { total += source[index + 1]; count += 1; }
+        if (y > 0) { total += source[index - 8]; count += 1; }
+        if (y < 7) { total += source[index + 8]; count += 1; }
+        return clamp(total / count);
+      });
+    }
+    function generatedDigit(scale, shift) {
+      var base = digitPatterns[shift % digitPatterns.length];
+      return base.map(function (value, index) {
+        var x = index % 8, y = Math.floor(index / 8);
+        var wave = Math.sin((x + y + shift) * 1.7) * .16 * scale;
+        var neighbor = base[(y * 8 + ((x + Math.round(Math.sin(shift + y) * scale / 3)) + 8) % 8)];
+        return clamp(value * .72 + neighbor * .28 + wave);
+      });
+    }
+    function drawCluster() {
+      var canvas = byId("usCluster"), slider = byId("usIteration"), output = byId("usIterationValue"), note = byId("usClusterNote");
+      if (!canvas || !slider) return;
+      var ctx = canvas.getContext("2d"), step = Number(slider.value);
+      output.value = step;
+      var points = [[58, 80], [84, 63], [98, 105], [142, 72], [171, 98], [204, 64], [250, 84], [274, 110], [310, 74],
+        [74, 195], [108, 178], [145, 210], [185, 184], [224, 202], [275, 188], [316, 222]].map(function (p) { return { x: p[0], y: p[1] }; });
+      var centerSequences = [
+        [[55, 150], [58, 102], [82, 86], [82, 86], [82, 86], [82, 86], [82, 86]],
+        [[185, 55], [183, 78], [214, 83], [214, 83], [214, 83], [214, 83], [214, 83]],
+        [[325, 230], [195, 202], [207, 198], [207, 198], [207, 198], [207, 198], [207, 198]]
+      ];
+      var colors = ["#d85a30", "#1d9e75", "#175cd3"];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#e4e7ec"; ctx.lineWidth = 1;
+      for (var gx = 40; gx < 380; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 18); ctx.lineTo(gx, 242); ctx.stroke(); }
+      for (var gy = 38; gy < 260; gy += 40) { ctx.beginPath(); ctx.moveTo(18, gy); ctx.lineTo(362, gy); ctx.stroke(); }
+      points.forEach(function (point) {
+        var nearest = 0, distance = Infinity;
+        centerSequences.forEach(function (sequence, index) {
+          var center = sequence[step], d = Math.pow(point.x - center[0], 2) + Math.pow(point.y - center[1], 2);
+          if (d < distance) { distance = d; nearest = index; }
+        });
+        ctx.fillStyle = step === 0 ? "#667085" : colors[nearest];
+        ctx.beginPath();
+        if (!step || nearest === 0) ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
+        else if (nearest === 1) ctx.rect(point.x - 5, point.y - 5, 10, 10);
+        else { ctx.moveTo(point.x, point.y - 6); ctx.lineTo(point.x + 6, point.y + 5); ctx.lineTo(point.x - 6, point.y + 5); ctx.closePath(); }
+        ctx.fill();
+      });
+      if (step > 0) centerSequences.forEach(function (sequence, index) {
+        var center = sequence[step];
+        ctx.strokeStyle = colors[index]; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(center[0] - 8, center[1]); ctx.lineTo(center[0] + 8, center[1]);
+        ctx.moveTo(center[0], center[1] - 8); ctx.lineTo(center[0], center[1] + 8); ctx.stroke();
+      });
+      if (note) note.textContent = ko
+        ? (step === 0 ? "0단계: x만 있고 아직 라벨이 없습니다." : step < 3 ? "점들을 가장 가까운 중심에 배정하고 중심을 평균 위치로 옮깁니다." : "중심과 라벨이 안정적으로 수렴했습니다.")
+        : (step === 0 ? "Iteration 0: x only; no labels yet." : step < 3 ? "Assign points to the nearest center, then move each center to its mean." : "The labels and centers have converged.");
+    }
+    function updateAuto() {
+      var slider = byId("usCodeSize"), output = byId("usCodeValue"), code = byId("usAutoCode"), note = byId("usAutoNote");
+      if (!slider || !code) return;
+      var k = Number(slider.value), source = digitPatterns[autoIndex % digitPatterns.length];
+      output.value = k;
+      drawDigit(byId("usAutoInput"), source);
+      drawDigit(byId("usAutoOutput"), smoothedDigit(source, 2.8 - k / 8));
+      code.innerHTML = Array.from({ length: k }, function (_, index) {
+        var height = 18 + Math.abs(Math.sin(index * 1.7 + autoIndex)) * 46;
+        return '<i style="height:' + Math.round(height) + 'px"></i>';
+      }).join("");
+      if (note) note.textContent = ko
+        ? "k가 작을수록 코드가 작아지지만 재구성 x̂의 세부가 사라집니다."
+        : "Smaller k compresses more, but loses detail in the reconstruction x̂.";
+    }
+    function updateDenoise() {
+      var slider = byId("usNoise"), output = byId("usNoiseValue"), note = byId("usDenoiseNote");
+      if (!slider) return;
+      var noise = Number(slider.value) / 100, source = digitPatterns[denoiseIndex % digitPatterns.length];
+      output.value = noise.toFixed(2);
+      drawDigit(byId("usDenoiseClean"), source);
+      drawDigit(byId("usDenoiseNoisy"), source, true, noise * 1.8);
+      drawDigit(byId("usDenoiseOutput"), smoothedDigit(source, .4 + noise));
+      if (note) note.textContent = ko
+        ? "손실은 x̂와 노이즈가 없는 원본 x를 비교합니다."
+        : "The loss compares x̂ with the clean original x, not with the noisy input x′.";
+    }
+    function updateSamples() {
+      var slider = byId("usScale"), output = byId("usScaleValue"), real = byId("usRealSamples"), generated = byId("usGeneratedSamples");
+      if (!slider || !real || !generated) return;
+      var scale = Number(slider.value) / 10;
+      output.value = scale.toFixed(1); real.innerHTML = ""; generated.innerHTML = "";
+      for (var i = 0; i < 4; i++) {
+        var realCanvas = document.createElement("canvas"), newCanvas = document.createElement("canvas");
+        realCanvas.width = newCanvas.width = 8; realCanvas.height = newCanvas.height = 8;
+        realCanvas.className = newCanvas.className = "digitCanvas";
+        real.appendChild(realCanvas); generated.appendChild(newCanvas);
+        drawDigit(realCanvas, digitPatterns[(i + 1) % digitPatterns.length]);
+        drawDigit(newCanvas, generatedDigit(scale, i + Math.floor(Math.random() * 100)));
+      }
+    }
+    var iteration = byId("usIteration"), codeSize = byId("usCodeSize"), noise = byId("usNoise"), scale = byId("usScale");
+    if (iteration) iteration.oninput = drawCluster;
+    if (codeSize) codeSize.oninput = updateAuto;
+    if (noise) noise.oninput = updateDenoise;
+    if (scale) scale.oninput = updateSamples;
+    var autoNext = byId("usAutoNext"), denoiseNext = byId("usDenoiseNext"), generate = byId("usGenerate");
+    if (autoNext) autoNext.onclick = function () { autoIndex++; updateAuto(); };
+    if (denoiseNext) denoiseNext.onclick = function () { denoiseIndex++; updateDenoise(); };
+    if (generate) generate.onclick = updateSamples;
+    drawCluster(); updateAuto(); updateDenoise(); updateSamples();
   }
   function render(host, categoryId, lang) {
     if (!host) return;
