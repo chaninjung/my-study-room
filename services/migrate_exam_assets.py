@@ -80,6 +80,16 @@ def extract_dnd(source: Path) -> dict:
     return json.loads(result.stdout.decode("utf-8"))
 
 
+def required_source_path(environment_name: str) -> Path:
+    raw = os.getenv(environment_name, "").strip()
+    if not raw:
+        raise RuntimeError(f"{environment_name} is not set.")
+    path = Path(raw).resolve()
+    if not path.is_file():
+        raise RuntimeError(f"Could not find encrypted source for {environment_name}.")
+    return path
+
+
 def extract_theory_test2(source: Path) -> dict:
     parser = ROOT / "services" / "parse_theory_test2.js"
     result = subprocess.run(
@@ -277,16 +287,10 @@ def download_json(
 
 
 def main() -> int:
-    ids_questions = source_from_history(WEB_SITE / "ids_questions.js", "site/ids_questions.js")
-    ids_answers = source_from_history(WEB_SITE / "ids_short_answers.js", "site/ids_short_answers.js")
-    pai_questions = source_from_history(
-        COURSES / "principle-of-artificial-intelligence" / "data" / "pai_questions.js",
-        "site/pai_questions.js",
-    )
-    hungarian_questions = source_from_history(
-        COURSES / "hungarian-language" / "data" / "hungarian_questions.js",
-        "site/hungarian_questions.js",
-    )
+    ids_questions = required_source_path("IDS_QUESTIONS_SOURCE_PATH")
+    ids_answers = required_source_path("IDS_SHORT_ANSWERS_SOURCE_PATH")
+    pai_questions = required_source_path("PAI_QUESTIONS_SOURCE_PATH")
+    hungarian_questions = required_source_path("HUNGARIAN_QUESTIONS_SOURCE_PATH")
     hungarian_exam_prep_path = os.getenv("HUNGARIAN_EXAM_PREP_SOURCE_PATH", "").strip()
     if not hungarian_exam_prep_path:
         raise RuntimeError("HUNGARIAN_EXAM_PREP_SOURCE_PATH is not set.")
