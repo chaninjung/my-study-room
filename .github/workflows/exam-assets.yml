@@ -14,6 +14,11 @@ on:
       - "courses/hungarian-language/data/hungarian_questions.js"
       - "services/private/hungarian_exam_prep.js.enc"
       - "services/private/dnd_base_exam.html.enc"
+      - "services/private/ai_vocabulary.js.enc"
+      - "services/private/hungarian_questions.js.enc"
+      - "services/private/ids_questions.js.enc"
+      - "services/private/ids_short_answers.js.enc"
+      - "services/private/pai_questions.js.enc"
       - "courses/hungarian-language/data/hungarian_notes.js"
       - "courses/hungarian-language/data/hungarian_exam_prep.js"
       - "web/offline/TheoryTest1_PracticeExam.html"
@@ -68,6 +73,22 @@ jobs:
             -in services/private/dnd_base_exam.html.enc \
             -out "$RUNNER_TEMP/private-exams/dnd_base_exam.html"
           echo "DND_BASE_SOURCE_PATH=$RUNNER_TEMP/private-exams/dnd_base_exam.html" >> "$GITHUB_ENV"
+
+      - name: Decrypt private course data sources
+        env:
+          PRIVATE_COURSE_DATA_AES_KEY: ${{ secrets.PRIVATE_COURSE_DATA_AES_KEY }}
+        run: |
+          for source in ai_vocabulary.js hungarian_questions.js ids_questions.js ids_short_answers.js pai_questions.js; do
+            openssl enc -d -aes-256-cbc -pbkdf2 \
+              -pass env:PRIVATE_COURSE_DATA_AES_KEY \
+              -in "services/private/${source}.enc" \
+              -out "$RUNNER_TEMP/private-exams/$source"
+          done
+          echo "AIHE_SOURCE_PATH=$RUNNER_TEMP/private-exams/ai_vocabulary.js" >> "$GITHUB_ENV"
+          echo "HUNGARIAN_QUESTIONS_SOURCE_PATH=$RUNNER_TEMP/private-exams/hungarian_questions.js" >> "$GITHUB_ENV"
+          echo "IDS_QUESTIONS_SOURCE_PATH=$RUNNER_TEMP/private-exams/ids_questions.js" >> "$GITHUB_ENV"
+          echo "IDS_SHORT_ANSWERS_SOURCE_PATH=$RUNNER_TEMP/private-exams/ids_short_answers.js" >> "$GITHUB_ENV"
+          echo "PAI_QUESTIONS_SOURCE_PATH=$RUNNER_TEMP/private-exams/pai_questions.js" >> "$GITHUB_ENV"
 
       - name: Decrypt private Theory test 2 source
         env:
