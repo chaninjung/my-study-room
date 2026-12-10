@@ -66,6 +66,52 @@
         "BFS expands the shallowest state, DFS the newest state, and UCS the lowest-cost state. A* adds a heuristic to path cost, while Backtracking undoes failed choices. Hill climbing can get trapped at a local maximum, and Minimax assumes an optimal opponent.")) +
       '</p></div></details>';
   }
+  function transformerLessonHtml(lang) {
+    var variants = [
+      {
+        number: "01",
+        title: "Decoder-only",
+        mask: "Unidirectional masking",
+        pretrain: "Next-token prediction",
+        use: "Sequential text prediction and generation",
+        detail: "Each token can attend only to tokens before it. The model learns to predict the next token from the preceding context—for example, predicting “rouge” after “le, feu, est”."
+      },
+      {
+        number: "02",
+        title: "Encoder-only",
+        mask: "No masking",
+        pretrain: "Denoising + consecutive-sentence classification",
+        use: "Fine-tuning for N → 1 and N → N language tasks",
+        detail: "The model reads the sentence bidirectionally. It can restore masked tokens and decide whether two text sequences are consecutive."
+      },
+      {
+        number: "03",
+        title: "Encoder-decoder",
+        mask: "Unidirectional decoder",
+        pretrain: "Varies by task and model",
+        use: "M → N tasks such as machine translation",
+        detail: "The encoder reads the source language on the left, while the decoder generates the target language on the right."
+      }
+    ];
+    var cards = variants.map(function (variant) {
+      return '<article class="transformerVariant"><span>' + variant.number + '</span><h3>' + variant.title + '</h3>' +
+        '<dl><div><dt>Masking</dt><dd>' + variant.mask + '</dd></div><div><dt>Pre-training</dt><dd>' +
+        variant.pretrain + '</dd></div><div><dt>Use</dt><dd>' + variant.use + '</dd></div></dl><p>' +
+        variant.detail + '</p></article>';
+    }).join("");
+    return '<details class="theoryLesson transformerLesson"><summary class="theoryLessonSummary"><span class="theoryLessonNo">LESSON 2</span>' +
+      '<span class="theoryLessonTitle"><b>Transformers</b><small>' +
+      esc(local(lang, "디코더·인코더·인코더-디코더 세 변형 비교하기", "Compare decoder-only, encoder-only, and encoder-decoder models")) +
+      '</small></span><span class="theoryLessonToggle" aria-hidden="true"></span></summary>' +
+      '<div class="theoryLessonBody"><p class="transformerLead">' +
+      'The Transformer was introduced in 2017. Its three common variants differ in masking, pre-training objective, and application.' +
+      '</p><div class="transformerGrid">' + cards + '</div>' +
+      '<div class="transformerTableWrap"><table class="transformerTable"><thead><tr><th>Variant</th><th>Masking</th><th>Pre-training</th><th>Typical use</th></tr></thead><tbody>' +
+      '<tr><td>Decoder-only</td><td>Unidirectional</td><td>Next-token prediction</td><td>Text generation</td></tr>' +
+      '<tr><td>Encoder-only</td><td>None</td><td>Denoising; consecutive-sentence classification</td><td>N → 1 / N → N fine-tuning</td></tr>' +
+      '<tr><td>Encoder-decoder</td><td>Unidirectional decoder</td><td>Task/model dependent</td><td>M → N; translation</td></tr>' +
+      '</tbody></table></div><div class="transformerMemory"><span>EXAM SHORTCUT</span><p><b>Generation</b> = decoder-only &nbsp;·&nbsp; <b>No masking</b> = encoder-only &nbsp;·&nbsp; <b>Translation</b> = encoder-decoder</p><small>In short: decoder-only generates with a unidirectional mask; encoder-only uses no mask and is fine-tuned for varied language tasks; encoder-decoder handles M → N tasks such as translation.</small></div></div></details>';
+  }
   function aiHtml(lang) {
     return pageHeader(lang) +
       '<section class="theoryHero"><span class="theoryEyebrow">BASIC AI · OPEN LESSON</span><h1>Artificial Intelligence</h1>' +
@@ -73,7 +119,7 @@
         "AI는 경험이나 규칙을 이용해 문제 상태를 판단하고, 가능한 행동을 고르며, 원하는 목표에 도달하는 시스템을 연구합니다. 시험보다 먼저, 알고리즘이 무엇을 기준으로 선택하는지 그림으로 이해해 보세요.",
         "AI studies systems that use experience or rules to evaluate states, choose actions, and reach goals. Before exam questions, build an intuition for what each algorithm uses to make its next choice.")) +
       '</p><div class="theoryHeroTags"><span>State space</span><span>Search</span><span>Heuristics</span><span>Games</span><span>Visual learning</span></div></section>' +
-      searchAnimationHtml(lang) + '</div>';
+      searchAnimationHtml(lang) + transformerLessonHtml(lang) + '</div>';
   }
   function comingSoonHtml(category, lang) {
     return pageHeader(lang) + '<section class="theoryEmpty"><span class="theoryEmptyIcon">' + esc(category.icon) +
