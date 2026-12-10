@@ -1,0 +1,46 @@
+.theorySection{max-width:1460px;margin:10px 0 0;padding-top:18px;border-top:1px solid #f2f4f6}
+.theorySectionHead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:14px}
+.theorySectionHead h2{font-size:22px;font-weight:700;color:#1d2129;letter-spacing:-.03em}
+.theorySectionHead p{margin:4px 0 0;color:#8b95a1;font-size:13.5px}
+.theoryPublic{display:inline-flex;align-items:center;gap:6px;color:#087443;background:#ecfdf3;border:1px solid #a6e5c0;border-radius:99px;padding:5px 10px;font-size:11.5px;font-weight:700}
+.theoryGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.theoryCard{min-height:142px;padding:18px 20px;text-align:left;border:1px solid #e5e8eb;border-radius:12px;background:#fff;color:#1d2129;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.theoryCard:hover{border-color:#b8c5eb;box-shadow:0 8px 24px rgba(16,24,40,.07);transform:translateY(-2px)}
+.theoryCardIcon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#eef2fd;color:#1d3a8f;font-size:13px;font-weight:800;letter-spacing:.04em}
+.theoryCard.ai .theoryCardIcon{background:#e6f8f0;color:#008c52}
+.theoryCard.data .theoryCardIcon{background:#f4f0ff;color:#5925dc}
+.theoryCard.math .theoryCardIcon{background:#fff4e5;color:#b54708}
+.theoryCard.python .theoryCardIcon{background:#eaf4ff;color:#175cd3}
+.theoryCard h3{margin:12px 0 4px;font-size:16px;font-weight:700;letter-spacing:-.02em}
+.theoryCard p{min-height:36px;margin:0;color:#8b95a1;font-size:12.5px;line-height:1.45}
+.theoryCardMeta{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:#4e5968;font-size:12px;font-weight:600}
+.theoryCardMeta span:first-child{color:#00a862}
+.theoryCardMeta span:last-child{font-size:17px}
+.theoryPage{max-width:1180px;margin:0 auto;padding:10px 0 80px}
+.theoryBack{border:0;background:none;color:#667085;font:inherit;font-size:13.5px;font-weight:600;padding:6px 0 18px;cursor:pointer}
+.theoryBack:hover{color:#1d3a8f}
+.theoryHero{padding:42px 44px;border:1px solid #dce5f9;border-radius:16px;background:#f7f9ff}
+.theoryEyebrow{display:block;margin-bottom:8px;color:#175cd3;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.theoryHero h1{max-width:800px;font-size:38px;line-height:1.22;color:#101828}
+.theoryHero p{max-width:780px;margin:14px 0 0;color:#475467;font-size:16px;line-height:1.75}
+.theoryHeroTags{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.theoryHeroTags span{padding:6px 10px;border:1px solid #d0d5dd;border-radius:99px;background:#fff;color:#475467;font-size:12px;font-weight:600}
+.theoryTopic{margin-top:28px;padding:30px;border:1px solid #e4e7ec;border-radius:16px;background:#fff}
+.theoryTopicHead{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:24px}
+.theoryTopicHead h2{font-size:26px;color:#101828}
+.theoryTopicHead p{max-width:720px;margin:8px 0 0;color:#667085;font-size:14px;line-height:1.7}
+.theoryStatus{flex:0 0 auto;padding:5px 9px;border-radius:6px;background:#e6f8f0;color:#008c52;font-size:11px;font-weight:700}
+.searchGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.searchPanel{min-width:0;padding:10px;border:1px solid #e4e7ec;border-radius:10px;background:#fff}
+.searchPanel h3{font-size:13.5px;font-weight:700;color:#1f2937}
+.searchPanel p{min-height:20px;margin:2px 0 8px;color:#667085;font-size:11.5px}
+.searchPanel canvas{display:block;width:100%;height:auto;border-radius:5px}
+.searchLegend{line-height:1.9;color:#667085;font-size:12px}
+.searchLegend i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;vertical-align:-1px}
+.theoryTakeaway{margin-top:22px;padding:18px 20px;border-left:3px solid #1d3a8f;background:#f9fafb;color:#475467;font-size:13.5px;line-height:1.7}
+.theoryEmpty{padding:70px 24px;border:1px solid #e4e7ec;border-radius:16px;background:#fff;text-align:center}
+.theoryEmptyIcon{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;margin-bottom:16px;border-radius:16px;background:#f2f4f7;color:#667085;font-size:18px;font-weight:800}
+.theoryEmpty h1{font-size:28px;color:#101828}
+.theoryEmpty p{max-width:560px;margin:10px auto 0;color:#667085;line-height:1.7}
+@media(max-width:900px){.theoryGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.searchGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.theorySection{margin-top:20px}.theorySectionHead{align-items:flex-start;flex-direction:column}.theoryGrid{grid-template-columns:1fr}.theoryCard{min-height:0;padding:18px}.theoryCard p{min-height:0}.theoryPage{padding-top:2px}.theoryHero{padding:28px 22px}.theoryHero h1{font-size:29px}.theoryHero p{font-size:14px}.theoryTopic{padding:20px 14px}.theoryTopicHead{flex-direction:column}.searchGrid{grid-template-columns:1fr}.theoryStatus{align-self:flex-start}}
