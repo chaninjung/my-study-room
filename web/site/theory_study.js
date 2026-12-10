@@ -248,6 +248,72 @@
         : "Study path: regression and classification → deep networks and Transformers → NumPy/PyTorch implementation") +
       '</p></div></details>';
   }
+  function rlhfLessonHtml(lang) {
+    var ko = lang === "ko";
+    var steps = [
+      {
+        number: "00",
+        title: "Pre-training",
+        kind: ko ? "비지도" : "Unsupervised",
+        what: ko ? "방대한 텍스트에서 다음 토큰을 예측해 지식을 축적합니다." : "Build knowledge by predicting the next token from massive amounts of text.",
+        data: ko ? "약 4천억 토큰" : "~400B tokens",
+        label: ko ? "없음 — 텍스트 자체에서 다음 토큰이 정답이 됩니다." : "None — the next token is the target.",
+        note: ko ? "많이 알지만 아직 질문에 답하는 사용 방식을 배우지 않았습니다." : "It knows a great deal, but does not yet know how to answer an instruction."
+      },
+      {
+        number: "01",
+        title: "Supervised fine-tuning",
+        kind: ko ? "지도" : "Supervised",
+        what: ko ? "질문에 계속 쓰지 말고 실제 답변을 하도록 최소한으로 조정합니다." : "Minimally adapt the model so that an instruction receives a direct answer instead of mere continuation.",
+        data: ko ? "질문-답변 약 1만 쌍" : "~10K prompt-answer pairs",
+        label: ko ? "사람이 직접 작성한 답변" : "Answers written by humans",
+        note: ko ? "여기서는 사람이 만든 질문-답변 쌍을 사용하므로 지도 학습입니다." : "This is supervised learning because people provide the desired prompt-answer pairs."
+      },
+      {
+        number: "02",
+        title: "Train the critic / reward model",
+        kind: ko ? "사람 피드백" : "Human feedback",
+        what: ko ? "여러 후보 답변 중 어느 답이 더 좋은지 순위를 매기는 별도의 심판 모델을 학습합니다." : "Train a separate critic that ranks candidate answers by how well they satisfy human preferences.",
+        data: ko ? "질문 약 3~4만개, 평가된 답변 약 10만개" : "~30–40K prompts and ~100K ranked answers",
+        label: ko ? "사람이 매긴 순위와 평가" : "Human rankings and evaluations",
+        note: ko ? "Step 2에서 학습하는 것은 ChatGPT 자체가 아니라 답에 점수를 주는 reward model입니다." : "Step 2 trains a separate reward model—not the main ChatGPT model."
+      },
+      {
+        number: "03",
+        title: "RL fine-tuning",
+        kind: ko ? "강화학습" : "Reinforcement learning",
+        what: ko ? "언어 모델의 답변에 심판 모델이 점수를 주고, 더 높은 점수 방향으로 조금씩 조정합니다." : "The language model generates an answer, the critic scores it, and RL nudges the model toward higher-scoring answers.",
+        data: ko ? "새 프롬프트와 생성 답변" : "New prompts and generated answers",
+        label: ko ? "심판 모델의 reward 점수" : "Reward scores from the critic",
+        note: ko ? "사람이 매번 평가할 필요 없이, 사람 평가를 흉내 내는 심판을 사용합니다." : "The critic replaces repeated human scoring by approximating the preference signal."
+      }
+    ];
+    var cards = steps.map(function (step) {
+      return '<article class="rlhfStep"><div class="rlhfStepTop"><span>STEP ' + step.number + '</span><em>' + esc(step.kind) +
+        '</em></div><h3>' + esc(step.title) + '</h3><p>' + esc(step.what) + '</p><dl><div><dt>' +
+        (ko ? "데이터" : "Data") + '</dt><dd>' + esc(step.data) + '</dd></div><div><dt>' + (ko ? "라벨 / 신호" : "Label / signal") +
+        '</dt><dd>' + esc(step.label) + '</dd></div></dl><div class="rlhfStepNote">' + esc(step.note) + '</div></article>';
+    }).join("");
+    return '<details class="theoryLesson rlhfLesson"><summary class="theoryLessonSummary"><span class="theoryLessonNo">LESSON 5</span>' +
+      '<span class="theoryLessonTitle"><b>RLHF · Training a Helpful Language Model</b><small>' +
+      esc(ko ? "지식 축적에서 사람 선호에 맞는 답변까지" : "From accumulated knowledge to human-preferred answers") +
+      '</small></span><span class="theoryLessonToggle" aria-hidden="true"></span></summary>' +
+      '<div class="theoryLessonBody"><p class="rlhfLead">' + esc(ko
+        ? "RLHF(Reinforcement Learning from Human Feedback)는 사람의 선호 신호를 이용해 언어 모델의 답변을 더 유용하고 안전한 방향으로 조정하는 과정입니다."
+        : "RLHF (Reinforcement Learning from Human Feedback) uses human preference signals to make a language model more helpful and aligned.") +
+      '</p><div class="rlhfGrid">' + cards + '</div><div class="rlhfFlow">' +
+      '<span>0 · ' + esc(ko ? "지식 축적" : "Build knowledge") + '</span><b>→</b><span>1 · ' +
+      esc(ko ? "답하는 법 학습" : "Learn to answer") + '</span><b>→</b><span>2 · ' +
+      esc(ko ? "좋은 답을 판단하는 심판" : "Build a reward critic") + '</span><b>→</b><span>3 · ' +
+      esc(ko ? "심판 점수로 답변 개선" : "Improve with reward scores") + '</span></div>' +
+      '<div class="rlhfTakeaway"><span>ONE-LINE SUMMARY</span><p>' + esc(ko
+        ? "0단계에서 지식을 쌓고, 1단계에서 답하는 법을 배우고, 2단계에서 좋은 답을 판단하는 심판을 만들고, 3단계에서 그 심판의 점수로 답을 더 좋게 다듬습니다."
+        : "Step 0 builds knowledge, Step 1 teaches the model to answer, Step 2 trains a critic of answer quality, and Step 3 refines the model with the critic's scores.") +
+      '</p><small>' + esc(ko
+        ? "표의 수치는 모두 근사값이며 외울 필요는 없습니다. 슬라이드에 RLHF라는 이름이 직접 나오지 않더라도 이 과정은 같은 아이디어를 설명합니다."
+        : "All quantities are approximate and do not need to be memorized. The slides may not name RLHF directly, but they describe this same idea.") +
+      '</small></div></div></details>';
+  }
   function aiHtml(lang) {
     return pageHeader(lang) +
       '<section class="theoryHero"><span class="theoryEyebrow">BASIC AI · OPEN LESSON</span><h1>Artificial Intelligence</h1>' +
@@ -255,7 +321,7 @@
         "AI는 경험이나 규칙을 이용해 문제 상태를 판단하고, 가능한 행동을 고르며, 원하는 목표에 도달하는 시스템을 연구합니다. 시험보다 먼저, 알고리즘이 무엇을 기준으로 선택하는지 그림으로 이해해 보세요.",
         "AI studies systems that use experience or rules to evaluate states, choose actions, and reach goals. Before exam questions, build an intuition for what each algorithm uses to make its next choice.")) +
       '</p><div class="theoryHeroTags"><span>State space</span><span>Search</span><span>Heuristics</span><span>Games</span><span>Visual learning</span></div></section>' +
-      searchAnimationHtml(lang) + transformerLessonHtml(lang) + unsupervisedLessonHtml(lang) + dndSummaryLessonHtml(lang) + '</div>';
+      searchAnimationHtml(lang) + transformerLessonHtml(lang) + unsupervisedLessonHtml(lang) + dndSummaryLessonHtml(lang) + rlhfLessonHtml(lang) + '</div>';
   }
   function comingSoonHtml(category, lang) {
     return pageHeader(lang) + '<section class="theoryEmpty"><span class="theoryEmptyIcon">' + esc(category.icon) +
