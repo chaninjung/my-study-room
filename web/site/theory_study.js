@@ -337,7 +337,10 @@
         '<span class="theoryLessonTitle"><b>BIG DATA Analysis (' + part + ')</b><small>' +
         esc(ko ? "원본 문서 · 강조 색상과 구조 그대로" : "Original document · formatting and highlights preserved") +
         '</small></span><span class="theoryLessonToggle" aria-hidden="true"></span></summary>' +
-        '<div class="bigDataFrameWrap"><iframe class="bigDataFrame" src="theory/big-data/part-' + part + '-' + suffix +
+        '<div class="bigDataFrameWrap"><div class="bigDataTools"><a href="theory/big-data/part-' + part + '-' + suffix +
+        '.html" target="_blank" rel="noopener noreferrer">' + esc(ko ? "새 탭에서 문서 열기 ↗" : "Open document in new tab ↗") +
+        '</a><span>' + esc(ko ? "스크롤은 바깥 페이지에서 이어집니다" : "Scroll naturally with the page") +
+        '</span></div><iframe class="bigDataFrame" src="theory/big-data/part-' + part + '-' + suffix +
         '.html" title="BIG DATA Analysis Part ' + part + '" loading="lazy"></iframe></div></details>';
     }).join("");
     return pageHeader(lang) +
@@ -684,6 +687,29 @@
       : category.id === "data-science" ? dataScienceHtml(lang)
       : comingSoonHtml(category, lang);
     if (category.id === "ai") startAnimation(host);
+    if (category.id === "data-science") startDocumentFrames(host);
+  }
+  function startDocumentFrames(host) {
+    if (!host || !host.querySelectorAll) return;
+    function resize(frame) {
+      try {
+        var doc = frame.contentDocument || frame.contentWindow.document;
+        if (!doc || !doc.documentElement) return;
+        var height = Math.max(
+          doc.body ? doc.body.scrollHeight : 0,
+          doc.documentElement.scrollHeight,
+          doc.body ? doc.body.offsetHeight : 0
+        );
+        if (height > 0) {
+          frame.style.height = height + "px";
+          frame.style.minHeight = "0";
+        }
+      } catch (e) { /* same-origin document may still be loading */ }
+    }
+    host.querySelectorAll(".bigDataFrame").forEach(function (frame) {
+      frame.onload = function () { resize(frame); };
+      resize(frame);
+    });
   }
   window.__TheoryStudy = { categories: categories, sectionHtml: sectionHtml, dndSummaryHtml: dndSummaryLessonHtml, render: render, stop: stop };
 })();
