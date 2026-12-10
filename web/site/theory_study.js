@@ -65,7 +65,7 @@
       '<p class="theoryTakeaway">' + esc(local(lang,
         "BFS는 가장 얕은 상태부터, DFS는 가장 최근 상태부터, UCS는 누적 비용이 가장 낮은 상태부터 확장합니다. A*는 누적 비용과 휴리스틱을 더하고, Backtracking은 실패한 선택을 되돌립니다. Hill climbing은 지역 최적점에 갇힐 수 있고, Minimax는 상대도 최선의 수를 둔다고 가정합니다.",
         "BFS expands the shallowest state, DFS the newest state, and UCS the lowest-cost state. A* adds a heuristic to path cost, while Backtracking undoes failed choices. Hill climbing can get trapped at a local maximum, and Minimax assumes an optimal opponent.")) +
-      '</p></section>';
+      '</p></div></details>';
   }
   function transformerLessonHtml(lang) {
     var variants = [

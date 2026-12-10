@@ -31,6 +31,7 @@ const host = { innerHTML: "", querySelectorAll: function () { return []; } };
 api.render(host, "ai", "en");
 ok("AI 공개 페이지 intro와 Lesson 1", host.innerHTML.includes("BASIC AI") && host.innerHTML.includes("Artificial Intelligence") && host.innerHTML.includes("LESSON 1") && host.innerHTML.includes("Search Algorithms"));
 ok("Lesson 1은 기본 접힘", host.innerHTML.includes('<details class="theoryLesson"><summary'));
+ok("Lesson 1 닫힌 뒤 Lesson 2 시작", host.innerHTML.indexOf("</p></div></details><details class=\"theoryLesson transformerLesson\"") !== -1);
 ok("Transformer Lesson 2와 세 변형", host.innerHTML.includes('LESSON 2') && host.innerHTML.includes('Decoder-only') && host.innerHTML.includes('Encoder-only') && host.innerHTML.includes('Encoder-decoder'));
 ok("Transformer 비교표와 시험 기억법", host.innerHTML.includes("Typical use") && host.innerHTML.includes("EXAM SHORTCUT") && host.innerHTML.includes("No masking"));
 ok("Lesson 2도 기본 접힘", host.innerHTML.includes('<details class="theoryLesson transformerLesson"><summary'));
@@ -64,7 +65,7 @@ const dataScienceKo = { innerHTML: "", querySelectorAll: function () { return []
 api.render(dataScienceKo, "data-science", "ko");
 ok("Data Science 한국어 원문 경로", dataScienceKo.innerHTML.includes("part-1-ko.html") && dataScienceKo.innerHTML.includes("part-2-ko.html"));
 const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
-ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css?v=20261210-theory-copy"') && html.includes('src="theory_study.js?v=20261210-theory-copy"'));
+ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css?v=20261210-lessons-fix"') && html.includes('src="theory_study.js?v=20261210-lessons-fix"'));
 ok("Big Data 원본 4개 파일 보존", [["part-1-en.html", "BIG_DATA_분석-1_EN.html"], ["part-2-en.html", "BIG_DATA_분석-2_EN.html"], ["part-1-ko.html", "BIG_DATA_분석-1_KO.html"], ["part-2-ko.html", "BIG_DATA_분석-2_KO.html"]].every(pair => {
   const copied = fs.readFileSync(path.join(site, "theory", "big-data", pair[0]));
   const original = fs.readFileSync(path.join("C:", "Users", "ktrau", "Downloads", pair[1]));
