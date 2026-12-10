@@ -64,7 +64,7 @@
       '<p class="theoryTakeaway">' + esc(local(lang,
         "BFS는 가장 얕은 상태부터, DFS는 가장 최근 상태부터, UCS는 누적 비용이 가장 낮은 상태부터 확장합니다. A*는 누적 비용과 휴리스틱을 더하고, Backtracking은 실패한 선택을 되돌립니다. Hill climbing은 지역 최적점에 갇힐 수 있고, Minimax는 상대도 최선의 수를 둔다고 가정합니다.",
         "BFS expands the shallowest state, DFS the newest state, and UCS the lowest-cost state. A* adds a heuristic to path cost, while Backtracking undoes failed choices. Hill climbing can get trapped at a local maximum, and Minimax assumes an optimal opponent.")) +
-      '</p></div></details>';
+      '</p></section>';
   }
   function transformerLessonHtml(lang) {
     var variants = [
@@ -229,11 +229,10 @@
         ]
       }
     ];
-    return '<details class="theoryLesson dndSummaryLesson"><summary class="theoryLessonSummary"><span class="theoryLessonNo">LESSON 4</span>' +
-      '<span class="theoryLessonTitle"><b>DND Semester Summary</b><small>' + esc(ko
-        ? "Deep Network Development 이론과 실습 전체 흐름"
-        : "The full Theory and Practice roadmap of Deep Network Development") + '</small></span>' +
-      '<span class="theoryLessonToggle" aria-hidden="true"></span></summary><div class="theoryLessonBody">' +
+    return '<section class="dndSemesterSummary">' +
+      '<div class="dndSummaryHeading"><span>SEMESTER SUMMARY</span><h2>' + esc(ko
+        ? "Deep Network Development 전체 흐름"
+        : "Deep Network Development Semester Summary") + '</h2></div>' +
       '<div class="dndSummaryIntro">' + esc(ko
         ? "DND 수업이 어떤 순서로 쌓이는지 한 번에 보는 학기 요약입니다."
         : "A compact semester map showing how the DND course builds from foundations to deep models and implementation.") +
@@ -294,7 +293,7 @@
         (ko ? "데이터" : "Data") + '</dt><dd>' + esc(step.data) + '</dd></div><div><dt>' + (ko ? "라벨 / 신호" : "Label / signal") +
         '</dt><dd>' + esc(step.label) + '</dd></div></dl><div class="rlhfStepNote">' + esc(step.note) + '</div></article>';
     }).join("");
-    return '<details class="theoryLesson rlhfLesson"><summary class="theoryLessonSummary"><span class="theoryLessonNo">LESSON 5</span>' +
+    return '<details class="theoryLesson rlhfLesson"><summary class="theoryLessonSummary"><span class="theoryLessonNo">LESSON 4</span>' +
       '<span class="theoryLessonTitle"><b>RLHF · Training a Helpful Language Model</b><small>' +
       esc(ko ? "지식 축적에서 사람 선호에 맞는 답변까지" : "From accumulated knowledge to human-preferred answers") +
       '</small></span><span class="theoryLessonToggle" aria-hidden="true"></span></summary>' +
@@ -321,7 +320,7 @@
         "AI는 경험이나 규칙을 이용해 문제 상태를 판단하고, 가능한 행동을 고르며, 원하는 목표에 도달하는 시스템을 연구합니다. 시험보다 먼저, 알고리즘이 무엇을 기준으로 선택하는지 그림으로 이해해 보세요.",
         "AI studies systems that use experience or rules to evaluate states, choose actions, and reach goals. Before exam questions, build an intuition for what each algorithm uses to make its next choice.")) +
       '</p><div class="theoryHeroTags"><span>State space</span><span>Search</span><span>Heuristics</span><span>Games</span><span>Visual learning</span></div></section>' +
-      searchAnimationHtml(lang) + transformerLessonHtml(lang) + unsupervisedLessonHtml(lang) + dndSummaryLessonHtml(lang) + rlhfLessonHtml(lang) + '</div>';
+      searchAnimationHtml(lang) + transformerLessonHtml(lang) + unsupervisedLessonHtml(lang) + rlhfLessonHtml(lang) + '</div>';
   }
   function comingSoonHtml(category, lang) {
     return pageHeader(lang) + '<section class="theoryEmpty"><span class="theoryEmptyIcon">' + esc(category.icon) +
@@ -665,5 +664,5 @@
     host.innerHTML = category.id === "ai" ? aiHtml(lang) : comingSoonHtml(category, lang);
     if (category.id === "ai") startAnimation(host);
   }
-  window.__TheoryStudy = { categories: categories, sectionHtml: sectionHtml, render: render, stop: stop };
+  window.__TheoryStudy = { categories: categories, sectionHtml: sectionHtml, dndSummaryHtml: dndSummaryLessonHtml, render: render, stop: stop };
 })();
