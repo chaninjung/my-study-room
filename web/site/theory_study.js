@@ -37,17 +37,17 @@
   }
   function searchAnimationHtml(lang) {
     var panels = [
-      ["BFS", "가까운 곳부터", "Closest first"],
-      ["DFS", "깊은 곳부터", "Deepest first"],
-      ["Backtracking", "막히면 되돌아가기", "Undo dead ends"],
-      ["UCS (Dijkstra)", "비용 싼 곳부터", "Lowest cost first"],
-      ["A*", "비용 + 남은 거리", "Cost + remaining distance"],
-      ["Hill climbing", "더 높은 이웃으로만", "Only move higher"],
-      ["Minimax", "상대도 최선을 둔다", "Assume an optimal opponent"]
+      ["BFS", "Breadth-First Search", "가까운 곳부터", "Closest first"],
+      ["DFS", "Depth-First Search", "깊은 곳부터", "Deepest first"],
+      ["Backtracking", "Backtracking Search", "막히면 되돌아가기", "Undo dead ends"],
+      ["UCS", "Uniform-Cost Search (Dijkstra)", "비용 싼 곳부터", "Lowest cost first"],
+      ["A*", "A* Search", "비용 + 남은 거리", "Cost + remaining distance"],
+      ["Hill climbing", "Hill Climbing Search", "더 높은 이웃으로만", "Only move higher"],
+      ["Minimax", "Minimax Search", "상대도 최선을 둔다", "Assume an optimal opponent"]
     ];
     var cards = panels.map(function (item, i) {
-      return '<article class="searchPanel"><h3>' + item[0] + '</h3><p>' +
-        esc(local(lang, item[1], item[2])) + '</p><canvas data-theory-canvas="' + i + '" width="312" height="208"></canvas></article>';
+      return '<article class="searchPanel"><span class="searchShort">' + item[0] + '</span><h3>' + item[1] + '</h3><p>' +
+        esc(local(lang, item[2], item[3])) + '</p><canvas data-theory-canvas="' + i + '" width="312" height="208"></canvas></article>';
     }).join("");
     var legend = [
       ["#7F77DD", "Explored"], ["#5DCAA5", "Frontier"], ["#D85A30", "Path / choice"],
@@ -55,17 +55,15 @@
     ].map(function (item) {
       return '<div><i style="background:' + item[0] + '"></i>' + item[1] + '</div>';
     }).join("");
-    return '<section class="theoryTopic"><div class="theoryTopicHead"><div><span class="theoryEyebrow">SEARCH ALGORITHMS</span><h2>' +
-      esc(local(lang, "같은 미로를 서로 다르게 탐색하기", "How seven algorithms search the same maze")) +
-      '</h2><p>' + esc(local(lang,
-        "모든 패널이 같은 시작점 S에서 목표점 G로 이동합니다. frontier에서 다음 상태를 고르는 방식이 알고리즘마다 어떻게 다른지 비교해 보세요.",
-        "Every panel travels from S to G in the same maze. Compare how each algorithm chooses the next state from its frontier.")) +
-      '</p></div><span class="theoryStatus">' + esc(local(lang, "실행 중", "Playing")) + '</span></div>' +
+    return '<details class="theoryLesson"><summary class="theoryLessonSummary"><span class="theoryLessonNo">LESSON 1</span>' +
+      '<span class="theoryLessonTitle"><b>Search Algorithms</b><small>' +
+      esc(local(lang, "같은 미로를 서로 다른 7가지 방법으로 탐색하기", "Compare how seven algorithms search the same maze")) +
+      '</small></span><span class="theoryLessonToggle" aria-hidden="true"></span></summary><div class="theoryLessonBody">' +
       '<div class="searchGrid">' + cards + '<div class="searchPanel searchLegend">' + legend + '</div></div>' +
       '<p class="theoryTakeaway">' + esc(local(lang,
         "BFS는 가장 얕은 상태부터, DFS는 가장 최근 상태부터, UCS는 누적 비용이 가장 낮은 상태부터 확장합니다. A*는 누적 비용과 휴리스틱을 더하고, Backtracking은 실패한 선택을 되돌립니다. Hill climbing은 지역 최적점에 갇힐 수 있고, Minimax는 상대도 최선의 수를 둔다고 가정합니다.",
         "BFS expands the shallowest state, DFS the newest state, and UCS the lowest-cost state. A* adds a heuristic to path cost, while Backtracking undoes failed choices. Hill climbing can get trapped at a local maximum, and Minimax assumes an optimal opponent.")) +
-      '</p></section>';
+      '</p></div></details>';
   }
   function aiHtml(lang) {
     return pageHeader(lang) +

@@ -29,8 +29,10 @@ ok("홈 섹션 제목과 공개 안내", cards.includes("Theory Study") && cards
 ok("홈에 네 개 카테고리 카드", (cards.match(/data-theory-category=/g) || []).length === 4);
 const host = { innerHTML: "", querySelectorAll: function () { return []; } };
 api.render(host, "ai", "en");
-ok("AI 공개 페이지 intro와 학습 주제", host.innerHTML.includes("BASIC AI") && host.innerHTML.includes("Artificial Intelligence") && host.innerHTML.includes("SEARCH ALGORITHMS"));
+ok("AI 공개 페이지 intro와 Lesson 1", host.innerHTML.includes("BASIC AI") && host.innerHTML.includes("Artificial Intelligence") && host.innerHTML.includes("LESSON 1") && host.innerHTML.includes("Search Algorithms"));
+ok("Lesson 1은 기본 접힘", host.innerHTML.includes('<details class="theoryLesson"><summary'));
 ok("탐색 알고리즘 7개 패널", ["BFS", "DFS", "Backtracking", "Dijkstra", "A*", "Hill climbing", "Minimax"].every(name => host.innerHTML.includes(name)));
+ok("BFS·DFS 풀네임 표시", host.innerHTML.includes("Breadth-First Search") && host.innerHTML.includes("Depth-First Search"));
 ok("애니메이션 7개 canvas", (host.innerHTML.match(/data-theory-canvas=/g) || []).length === 7);
 api.render(host, "mathematics", "ko");
 ok("준비 중 카테고리 페이지", host.innerHTML.includes("Mathematics") && host.innerHTML.includes("곧 더 많은 개념 강의"));
