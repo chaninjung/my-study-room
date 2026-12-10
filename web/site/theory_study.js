@@ -5,7 +5,7 @@
   var categories = [
     { id: "ai", icon: "AI", className: "ai", image: "assets/courses/ai_theory.png", title: "Artificial Intelligence", ko: "인공지능",
       desc: { ko: "탐색, 에이전트, 학습의 핵심 개념", en: "Core ideas in search, agents, and learning" }, ready: true },
-    { id: "data-science", icon: "DS", className: "data", image: "assets/courses/ids_cover.jpg", title: "Data Science", ko: "데이터 과학",
+    { id: "data-science", icon: "DS", className: "data", image: "assets/courses/data_science_theory.png", title: "Data Science", ko: "데이터 과학",
       desc: { ko: "데이터 분석과 모델 평가의 기초", en: "Foundations of analysis and model evaluation" } },
     { id: "mathematics", icon: "∑", className: "math", image: "assets/courses/dnd.jpg", title: "Mathematics", ko: "수학",
       desc: { ko: "AI와 컴퓨팅에 필요한 수학 개념", en: "Mathematical ideas behind AI and computing" } },
