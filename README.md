@@ -4,9 +4,9 @@
 
 [Open My Study Room](https://chaninjung.github.io/my-study-room/)
 
-![My Study Room home](docs/images/home.png)
+![My Study Room home](docs/images/study-room-home-2026.png)
 
-![Course practice screen](docs/images/exam-practice.png)
+![Course practice screen](docs/images/study-room-exam-2026.png)
 
 ## Why this site exists
 
