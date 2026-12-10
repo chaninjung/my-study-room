@@ -12,7 +12,8 @@ on:
       - "web/site/pai_questions.js"
       - "web/site/hungarian_questions.js"
       - "courses/hungarian-language/data/hungarian_questions.js"
-      - "courses/hungarian-language/data/hungarian_exam_prep.js"
+      - "services/private/hungarian_exam_prep.js.enc"
+      - "services/private/dnd_base_exam.html.enc"
       - "courses/hungarian-language/data/hungarian_notes.js"
       - "courses/hungarian-language/data/hungarian_exam_prep.js"
       - "web/offline/TheoryTest1_PracticeExam.html"
@@ -27,6 +28,7 @@ on:
       - "services/private/theory_test2_lecture12_practice_mcq.md.enc"
       - "services/private/PAI_practice_exam.md.enc"
       - "services/private/PAI_extra_questions.md.enc"
+      - "services/private/hungarian_exam_prep.js.enc"
       - ".github/workflows/exam-assets.yml"
 
 permissions:
@@ -55,6 +57,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
+
+      - name: Decrypt private DND base exam
+        env:
+          DND_BASE_EXAM_AES_KEY: ${{ secrets.DND_BASE_EXAM_AES_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/private-exams"
+          openssl enc -d -aes-256-cbc -pbkdf2 \
+            -pass env:DND_BASE_EXAM_AES_KEY \
+            -in services/private/dnd_base_exam.html.enc \
+            -out "$RUNNER_TEMP/private-exams/dnd_base_exam.html"
+          echo "DND_BASE_SOURCE_PATH=$RUNNER_TEMP/private-exams/dnd_base_exam.html" >> "$GITHUB_ENV"
 
       - name: Decrypt private Theory test 2 source
         env:
@@ -106,6 +119,16 @@ jobs:
             -in services/private/PAI_extra_questions.md.enc \
             -out "$RUNNER_TEMP/private-exams/PAI_extra_questions.md"
           echo "PAI_EXTRA_QUESTIONS_SOURCE_PATH=$RUNNER_TEMP/private-exams/PAI_extra_questions.md" >> "$GITHUB_ENV"
+
+      - name: Decrypt private Hungarian exam prep
+        env:
+          HUNGARIAN_EXAM_PREP_AES_KEY: ${{ secrets.HUNGARIAN_EXAM_PREP_AES_KEY }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 \
+            -pass env:HUNGARIAN_EXAM_PREP_AES_KEY \
+            -in services/private/hungarian_exam_prep.js.enc \
+            -out "$RUNNER_TEMP/private-exams/hungarian_exam_prep.js"
+          echo "HUNGARIAN_EXAM_PREP_SOURCE_PATH=$RUNNER_TEMP/private-exams/hungarian_exam_prep.js" >> "$GITHUB_ENV"
 
       - name: Upload private exam JSON
         run: python services/migrate_exam_assets.py

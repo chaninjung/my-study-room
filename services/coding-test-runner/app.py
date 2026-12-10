@@ -146,7 +146,6 @@ def sanitize_hungarian_payload(payload: object) -> object:
         ("Dél-Koreából jöttem. Koreai vagyok.", "Francia vagyok."),
         ("Budapesten, Pesten élek.\n", ""),
         ("Diák vagyok. Az ELTE-n tanulok.", "Diák vagyok és egyetemen tanulok."),
-        ("Student Name vagyok.", "Shanel vagyok."),
         ("A nevem Chanin.", "A nevem Shanel."),
         ("Én lakom Chanin.", "Én lakom Shanel."),
         ("Chanin beszél.", "Shanel beszél."),
