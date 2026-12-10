@@ -7,7 +7,7 @@
       desc: { ko: "탐색, 에이전트, 학습의 핵심 개념", en: "Core ideas in search, agents, and learning" }, ready: true },
     { id: "data-science", icon: "DS", className: "data", image: "assets/courses/data_science_theory.png", title: "Data Science", ko: "데이터 과학",
       desc: { ko: "데이터 분석과 모델 평가의 기초", en: "Foundations of analysis and model evaluation" } },
-    { id: "mathematics", icon: "∑", className: "math", image: "assets/courses/dnd.jpg", title: "Mathematics", ko: "수학",
+    { id: "mathematics", icon: "∑", className: "math", image: "assets/courses/mathematics_theory.png", title: "Mathematics", ko: "수학",
       desc: { ko: "AI와 컴퓨팅에 필요한 수학 개념", en: "Mathematical ideas behind AI and computing" } },
     { id: "python", icon: "Py", className: "python", image: "assets/courses/python_theory.png", title: "Python", ko: "파이썬",
       desc: { ko: "알고리즘 구현을 위한 파이썬 기초", en: "Python foundations for algorithmic thinking" } }
