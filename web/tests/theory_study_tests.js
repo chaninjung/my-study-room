@@ -37,7 +37,7 @@ ok("애니메이션 7개 canvas", (host.innerHTML.match(/data-theory-canvas=/g) 
 api.render(host, "mathematics", "ko");
 ok("준비 중 카테고리 페이지", host.innerHTML.includes("Mathematics") && host.innerHTML.includes("곧 더 많은 개념 강의"));
 const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
-ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css"') && html.includes('src="theory_study.js"'));
+ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css?v=20261210-lessons"') && html.includes('src="theory_study.js?v=20261210-lessons"'));
 ok("홈 라이브러리에 공개 섹션 삽입", html.includes("window.__TheoryStudy.sectionHtml(LANG)"));
 ok("로그인 안내 문구 자리에 공개 섹션 배치", !html.includes('(locked() ? \'<div class="libHint">'));
 ok("로그인 게이트에서 theory 경로 허용", html.includes('locked() && hv !== "theory"') && html.includes('v !== "library" && v !== "theory"'));
