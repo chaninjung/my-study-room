@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIG DATA Analysis-(1)</title>
+<style>
+  html { background:#f1f3f4; }
+  body { margin:0; padding:24px 12px; }
+  .page {
+    box-sizing:border-box; max-width:595.45pt; margin:0 auto; background:#fff;
+    padding:72pt 72pt 72pt 72pt; box-shadow:0 1px 3px rgba(60,64,67,.3);
+    font-family:"Arial Unicode MS", Arial, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size:11pt; line-height:1.45; color:#000; overflow-wrap:break-word; word-break:normal;
+  }
+  .page p { margin:0; }
+  .lbl { display:inline-block; text-indent:0; font-weight:inherit; }
+  .tab { display:inline-block; width:36pt; }
+  .page img { max-width:100%; height:auto; vertical-align:bottom; }
+  table.cm { border-collapse:collapse; font-family:"Malgun Gothic", Arial, sans-serif; font-size:11pt; text-indent:0; }
+  table.cm td { border:1px solid #000; padding:4px 8px; text-align:center; vertical-align:top; min-width:120px; }
+  table.cm .frac { display:inline-block; vertical-align:middle; }
+  table.cm .frac span { display:block; padding:0 4px; }
+  table.cm .frac span + span { border-top:1px solid #000; }
+  table.cm td.diag { background:linear-gradient(to top right, transparent calc(50% - .5px), #000, transparent calc(50% + .5px)); position:relative; height:52px; }
+  table.cm td.diag .tr { position:absolute; top:4px; right:8px; }
+  table.cm td.diag .bl { position:absolute; bottom:4px; left:8px; }
+  @media (max-width:700px) { .page { padding:24pt 16pt; } }
+  @media print { html, body { background:#fff; padding:0; } .page { box-shadow:none; max-width:none; padding:0; } }
+</style>
+</head>
+<body>
+<div class="page">
+<p style="">BIG DATA Analysis-(1)</p>
+<p style="">&#8203;</p>
+<p style=""><span style="font-weight:700;font-size:18pt">1. Prediction</span></p>
+<p style=""><span style="font-weight:700;background:#ffff00;font-size:13pt">1. Linear Regression Analysis</span></p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;font-size:12pt">1)</span><span style="font-weight:700;font-size:12pt">Simple Linear Regression</span></p>
+<p style="padding-left:36pt">1) Data splitting : hold out, k-fold</p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt">2) Hyperparameter tuning : grid search, random search</p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt">3) Basic assumptions : <span style="font-weight:700;text-decoration:underline;color:#ff0000">homoscedasticity, independence, normality, linearity</span></p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt">Assumption 1: Homoscedasticity :</p>
+<p style="padding-left:36pt">The residuals of the dependent variable (the differences between predicted and actual values) must have constant variance regardless of the values of the independent variables. In other words, the variance of the residuals must stay the same whether the predicted values are high or low.</p>
+<p style="padding-left:36pt">Assumption 2: Independence :</p>
+<p style="padding-left:36pt">Each observation must be measured independently, without influencing the others. This is especially important for time-series data: the residual of one observation must not affect the residual of another.</p>
+<p style="padding-left:36pt;text-align:left">Assumption 3: Normality :</p>
+<p style="padding-left:36pt;text-align:left">The residuals must follow a normal distribution. That is, the distribution of the residuals should follow a bell-shaped normal curve.</p>
+<p style="padding-left:36pt;text-align:left">Assumption 4: Linearity :</p>
+<p style="padding-left:36pt;text-align:left">The relationship between the dependent and independent variables must take the form of a straight line. Otherwise, the model may not fit the data correctly.</p>
+<p style="padding-left:36pt;text-align:left">&#8203;</p>
+<p style="padding-left:36pt;text-align:left">4) Types of regression analysis</p>
+<p style="padding-left:36pt;text-align:left">Simple linear regression, multiple linear regression, nonlinear regression</p>
+<p style="padding-left:36pt;text-align:left">&#8203;</p>
+<p style="padding-left:36pt;text-align:left">5) Classification by type of target variable</p>
+<p style="padding-left:36pt;text-align:left">Linear regression (uses F- and t-tests), logistic regression (uses chi-square)</p>
+<p style="padding-left:36pt;text-align:left">&#8203;</p>
+<p style="padding-left:36pt;text-align:left">6) Analysis procedure</p>
+<p style="padding-left:36pt;text-align:left"><span style="font-weight:700">Check the trend (scatter plot, correlation coefficient) -&gt; Modeling (least squares) -&gt; Check goodness of fit (standard error, coefficient of determination, ANOVA) -&gt; Check normality, homoscedasticity and independence of residuals -&gt; Finalize the model</span></p>
+<p style="padding-left:72pt;text-indent:-18pt;text-align:left"><span class="lbl" style="min-width:18pt;">1)</span>Check the trend (scatter plot, correlation coefficient) : plot the data on a coordinate plane with a scatter plot to see the relationship, and use the correlation coefficient to check its strength and direction</p>
+<p style="padding-left:72pt;text-indent:-18pt;text-align:left"><span class="lbl" style="min-width:18pt;">2)</span>Modeling (least squares) : among the straight lines that fit the data, <span style="text-decoration:underline">choose the line that minimizes the sum of squared residuals</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">3)</span>Check goodness of fit (standard error, coefficient of determination, ANOVA) : run ANOVA with an F-test, and check the fit with the coefficient of determination</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">4)</span>Required conditions for residuals (normality, homoscedasticity, independence) : compute the p-value to check normality. Use the Durbin-Watson test for independence. Use the Breusch-Pagan test for homoscedasticity.</p>
+<p style="">&#8203;</p>
+<p style="">&#8203;</p>
+<p style="">&#8203;</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;font-size:12pt">2)</span><span style="font-weight:700;font-size:12pt">Multiple Linear Regression</span></p>
+<p style="padding-left:36pt">1) Definition</p>
+<p style="padding-left:36pt">A statistical technique that models the linear relationship between one target variable and several explanatory variables. The regression coefficients are estimated by least squares.</p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt">2) Example</p>
+<p style="padding-left:36pt">House price=β0​+β1​×house size+β2​×number of rooms+β3​×school district rating+ϵ</p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt">3) How to check goodness of fit</p>
+<p style="padding-left:36pt">: <span style="font-weight:700">ANOVA, coefficient of determination, standard error of the estimate</span></p>
+<p style="padding-left:36pt"> 3-1) ANOVA : evaluates the validity of the regression model (h0 : statistically, <span style="text-decoration:underline">the means of the groups</span> show no significant <span style="text-decoration:underline">difference</span>. h1 : <span style="font-weight:700;color:#ff0000">at least </span>one group&#x27;s mean differs significantly from the means of the other groups.)</p>
+<p style="padding-left:36pt"> 3-2) <span style="font-weight:700;text-decoration:underline">Adjusted R²</span> : using adjusted R² instead of R² is recommended. It evaluates model performance more reliably for complex models.</p>
+<p style="padding-left:36pt"> 3-3) Standard error of the estimate : calculated from the residuals, the sample size and the number of variables</p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt">4) Analysis procedure</p>
+<p style="padding-left:36pt"><span style="font-weight:700">Check the trend (scatter plot, correlation coefficient) -&gt; Modeling (least squares, </span><span style="font-weight:700;color:#ff0000">multicollinearity</span><span style="font-weight:700">) -&gt; Check goodness of fit (standard error, </span><span style="font-weight:700;color:#ff0000">adjusted R²</span><span style="font-weight:700">, ANOVA) -&gt; Check normality, homoscedasticity and independence of residuals -&gt; Finalize the model</span></p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt"><span style="font-weight:700;color:#ff0000">5) Multicollinearity</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">1)</span>Definition : a problem in multiple linear regression that appears <span style="font-weight:700;text-decoration:underline;color:#ff0000">when the independent variables are highly correlated with each other</span>.</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;color:#ff0000">2)</span><span style="color:#ff0000;background:#ffff00">Example</span> : suppose several students take math and science tests. A student with a high math score is also likely to score high in science. In this situation, &quot;math score&quot; and &quot;science score&quot; are strongly correlated. If we build a model to predict these students&#x27; grades and the two variables are strongly correlated like this, the model gets confused and cannot tell which of the two variables actually affects the dependent variable. So when building the model, we need to solve the multicollinearity problem by choosing only one of the two variables, or by combining them into a new variable.</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">3)</span>Diagnosis : <span style="font-weight:700;text-decoration:underline;background:#ffff00">VIF (Variance Inflation Factor)</span><span style="font-weight:700;text-decoration:underline"> checks how similar the x variables are to each other.</span><span style="font-weight:700;text-decoration:underline;color:#ff0000"> If it is greater than &quot;10&quot;, multicollinearity is considered present, but a variable with a strong effect on the target variable is not removed.</span></p>
+<p style="">&#8203;</p>
+<p style="padding-left:36pt">6) Variable selection methods</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#0000ff">-</span><span style="font-weight:700;color:#0000ff">Forward selection, backward elimination, stepwise selection, all possible regressions</span></p>
+<p style="padding-left:108pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">1)</span>Forward Selection</p>
+<p style="padding-left:144pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Start from a model with no variables and evaluate model performance as each variable is added.</p>
+<p style="padding-left:144pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Select the most suitable variable using a performance metric (e.g. AIC, BIC).</p>
+<p style="padding-left:144pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Keep adding variables until performance no longer improves.</p>
+<p style="">&#8203;</p>
+<p style="padding-left:108pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">2)</span>Backward Elimination:</p>
+<p style="padding-left:144pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Start from a model with all variables and evaluate model performance as variables are removed one at a time.</p>
+<p style="padding-left:144pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Keep removing variables until performance no longer improves.</p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:108pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">3)</span>Stepwise Selection</p>
+<p style="padding-left:144pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Combines forward selection and backward elimination: evaluates performance while both adding and removing variables.</p>
+<p style="padding-left:144pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Repeats adding and removing variables to find the best combination of variables.</p>
+<p style="padding-left:144pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Because it combines forward selection and backward elimination, it can consider a wider range of variable combinations.</p>
+<p style="padding-left:144pt">&#8203;</p>
+<p style="padding-left:108pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">4)</span>LASSO Regression (L1 Regularization)</p>
+<p style="padding-left:144pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>LASSO regression uses L1 regularization to shrink the coefficients of unnecessary variables to 0.</p>
+<p style="padding-left:144pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>#A variable whose coefficient is 0 is considered not selected.</p>
+<p style="padding-left:144pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>LASSO regression performs variable selection and variable-importance evaluation at the same time.</p>
+<p style="">&#8203;</p>
+<p style="padding-left:108pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">5)</span>Random Forest variable importance</p>
+<p style="padding-left:144pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>A random forest model can be used to evaluate the importance of each variable.</p>
+<p style="padding-left:144pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>A random forest uses many decision trees, computes variable importance in each tree, and averages them.</p>
+<p style="">&#8203;</p>
+<p style=""><span style="font-weight:700;background:#ffff00;font-size:13pt">2. Regularized Regression (</span><span style="font-weight:700;background:#ffff00">Regularization)</span></p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">1)</span>Definition</p>
+<p style="padding-left:36pt">A method that puts constraints on the model to stop it from memorizing every pattern in the training data</p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">2)</span><span style="font-weight:700;color:#ff0000">Ways to prevent overfitting</span></p>
+<p style="padding-left:36pt"><span style="font-weight:700;color:#ff0000">1) More training data 2) Regularizing the model.</span></p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">3)</span>How it applies to linear regression</p>
+<p style="padding-left:36pt">Along with the original goal of linear regression, <span style="font-weight:700;text-decoration:underline">predicting the actual values well (minimizing the loss)</span>, <span style="font-weight:700;text-decoration:underline;color:#ff0000">it stops the model from learning unnecessary betas (β).</span></p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">4)</span>How to stop the model from learning unnecessary β</p>
+<p style="padding-left:36pt"><span style="font-weight:700">1) Ridge Regression</span></p>
+<p style="padding-left:36pt"><span style="font-weight:700;color:#ff0000">L2</span> norm (<span style="color:#ff0000">circle</span> shape): makes unneeded β very small.</p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt"><span style="font-weight:700">2) LASSO Regression</span>, (least absolute shrinkage and selection operator)</p>
+<p style="padding-left:36pt"><span style="font-weight:700;color:#ff0000">L1</span> norm (<span style="color:#ff0000">diamond</span> shape): makes unneeded β exactly 0.</p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt"><span style="font-weight:700">3) ElasticNet Regression</span></p>
+<p style="padding-left:36pt">A combination of Ridge + LASSO.</p>
+<p style="">&#8203;</p>
+<p style=""><span style="font-weight:700;background:#ffff00;font-size:13pt">3. Nonlinear Regression Analysis</span></p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">1)</span>Definition</p>
+<p style="padding-left:36pt">Since there is no rule for choosing the best polynomial terms, the best relationship is found iteratively and the model is estimated</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">2)</span>Types</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Linearizable function : a function that can be transformed into a linear equation, e.g. lnX = X1</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Intrinsically nonlinear function : a function that cannot be transformed into a linear equation</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">3)</span>Parameter estimation</p>
+<p style="padding-left:36pt"><span style="font-weight:700;text-decoration:underline">Least squares</span> is used.</p>
+<p style="padding-left:36pt">Parameters are estimated and checked iteratively to minimize the sum of squared errors (SSE). Examples are Gauss-Newton and gradient search.</p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="">&#8203;</p>
+<p style=""><span style="font-weight:700;background:#ffff00;font-size:13pt">4. Decision Tree</span></p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">1)</span>Definition</p>
+<p style="padding-left:36pt">A supervised learning technique that classifies and predicts using a tree-structured model.</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">2)</span>Pros and cons</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Pros : results are intuitive, so they are <span style="color:#ff0000">easy to interpret.</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Cons : because splits are discontinuous, <span style="color:#ff0000">split errors</span> occur near the split boundaries; it relies too heavily on the training data, so <span style="color:#ff0000">overfitting</span> is possible (pure node: number of samples = 1)</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">3)</span>Split criteria</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;color:#ff0000">MSE</span> : mean of squared errors, good for spotting outliers, most commonly used</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>MAE : mean of absolute errors</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Gini index : the smaller it is, the lower the impurity</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Entropy : the smaller it is, the lower the impurity</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">4)</span>How to overcome overfitting</p>
+<p style="padding-left:36pt">1) Pre-pruning / post-pruning</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Python (scikit-learn) supports only pre-pruning</p>
+<p style="padding-left:36pt">2) Minimum samples per leaf node</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>A leaf is a node at the end of the decision tree, where the final prediction is decided</p>
+<p style="padding-left:36pt">3) Minimum samples to split a node</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Splitting a node means dividing a node in the decision tree into two or more child nodes.</p>
+<p style="padding-left:36pt">4) Maximum depth :</p>
+<p style="padding-left:36pt"> sets the maximum split depth; it is the most effective, so tune it last</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;color:#ff0000"># Leaf size : decreasing it causes overfitting</span></p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;color:#ff0000"># split size : decreasing it causes overfitting</span></p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;color:#ff0000"># max depth : decreasing the maximum depth prevents overfitting</span></p>
+<p style="">&#8203;</p>
+<p style="">&#8203;</p>
+<p style=""><span style="font-weight:700;background:#ffff00;font-size:13pt">5. Ensemble</span></p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">1)</span>Definition</p>
+<p style="padding-left:36pt">Combining weak classifiers into a strong classifier; used to build highly reliable models</p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">2)</span>Types : voting, bagging, boosting, stacking</p>
+<p style="padding-left:72pt">1) voting</p>
+<p style="padding-left:72pt">Feed the whole data set into each of several different models.</p>
+<p style="padding-left:72pt">&#8203;</p>
+<p style="padding-left:72pt">2) bagging</p>
+<p style="padding-left:72pt">Feed data set #1, #2, #3 into different models.</p>
+<p style="padding-left:72pt">Definition : <span style="font-weight:700;text-decoration:underline;color:#ff0000">generating weak classifiers (bootstrap)</span><span style="font-weight:700;text-decoration:underline"> and combining them (aggregation)</span>. Bootstrap is used to generate the weak classifiers. <span style="font-weight:700;color:#ff0000">Bootstrap is a random sampling technique that draws from the training data many times with replacement</span><span style="color:#ff0000">.</span> <span style="font-weight:700">Aggregation means combining the predictions of the generated weak classifiers by voting (hard or soft).</span></p>
+<p style="padding-left:72pt"><span style="font-weight:700">Pros : </span>it reduces variance. So it suits models that overfit badly.</p>
+<p style="padding-left:72pt">&#8203;</p>
+<p style="padding-left:72pt"><span style="font-weight:700">3) boosting</span></p>
+<p style="padding-left:72pt"><span style="font-weight:700;text-decoration:underline">In boosting, the previous learner </span><span style="font-weight:700;color:#ff0000">gives weights to the misclassified samples</span><span style="font-weight:700;color:#0000ff">,</span> and the next learner focuses more on them according to those weights, so training proceeds sequentially.</p>
+<p style="">&#8203;</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">3)</span>Pros and cons of ensembles</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700">-</span><span style="font-weight:700">Pros : tends to reduce error, reduces overfitting, gives stable results with outliers</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#0000ff">-</span><span style="font-weight:700;color:#0000ff">Cons : </span>not intuitive, and <span style="font-weight:700">hard to interpret (ex. it builds many decision tree models)</span></p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">4)</span>Random Forest</p>
+<p style="padding-left:36pt">1) Definition : <span style="font-weight:700">decision tree + bagging combined. </span>It combines decision trees, which have high variance, with bagging, which reduces variance. It also adds more randomness: for example, if there are 20 variables, each decision tree is built from only 5 randomly selected variables. *This improves generalization and reduces the risk of overfitting.</p>
+<p style="padding-left:36pt"><span style="font-weight:700">2) Pros</span> : <span style="font-weight:700;color:#ff0000">solves overfitting, the weakness of decision trees. </span>Not strongly affected by noisy data. Less complex than a decision tree model.</p>
+<p style="padding-left:36pt"><span style="font-weight:700">3) Cons</span> : <span style="font-weight:700;text-decoration:underline">the model&#x27;s predictions are hard to interpret and understand.</span></p>
+<p style="padding-left:36pt"><span style="font-weight:700">4) </span><span style="color:#0000ff"> How to prevent overfitting</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;color:#ff0000">Decrease the number of trees</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;color:#ff0000">Decrease the maximum depth</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;color:#ff0000">But do not decrease the leaf size</span></p>
+<p style=""><span style="color:#0000ff">            5) BootStrap</span></p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;color:#0000ff">-</span><span style="color:#0000ff">In a random forest, each tree is trained on a bootstrap sample. Because it is </span><span style="color:#ff0000">sampling with replacement</span><span style="color:#0000ff">, the same sample can be selected several times and some samples may never be selected. This increases diversity and makes each tree learn from different samples.</span></p>
+<p style=""><span style="color:#0000ff">            6) OOB (Out-of-Bag) error</span></p>
+<p style="padding-left:36pt"><span style="color:#0000ff">OOB error is the difference between the actual values and the decision tree&#x27;s predictions for the data not included in the bootstrap. In other words, the bootstrap created by bagging becomes the training data, and the data not in the bootstrap becomes the test data.</span></p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#0000ff">5)</span><span style="font-weight:700;color:#0000ff">Gradient Boosting</span></p>
+<p style="padding-left:36pt">1) Definition</p>
+<p style="padding-left:36pt">An ensemble learning technique that combines several weak learners into a strong predictive model. Each learner is trained <span style="font-weight:700;text-decoration:underline;color:#ff0000">to fit the residual error left by the previous learners.</span></p>
+<p style="padding-left:36pt">2) <span style="font-weight:700;text-decoration:underline">Residual error</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700">-</span><span style="font-weight:700">The difference between the previous model&#x27;s prediction and the actual value</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Unlike ordinary models, it keeps learning from and improving on the previous model&#x27;s errors</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>A model with 100% accuracy can be considered overfitted. In that case, generalization must be considered, and measures such as pruning are needed.</p>
+<p style="padding-left:36pt">3) Pros and cons</p>
+<p style="padding-left:36pt">Pros : excellent performance, no scaling needed, good generalization and performance</p>
+<p style="padding-left:36pt">Cons : individual trees are hard to analyze, weak on high-dimensional data, sensitive to parameters</p>
+<p style="padding-left:36pt">4) How to prevent overfitting</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Decrease the number of trees</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Decrease the maximum depth</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Do not decrease the minimum samples per leaf node</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;text-decoration:underline;color:#ff0000">Lower the learning rate</span></p>
+<p style="">&#8203;</p>
+<p style="">&#8203;</p>
+<p style="">&#8203;</p>
+<p style=""><span style="font-weight:700;font-size:18pt">2. Dimensionality Reduction</span></p>
+<p style=""><span style="font-weight:700;background:#ffff00;font-size:13pt">1. Dimensionality Reduction</span></p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">1)</span>Dimensionality reduction</p>
+<p style="padding-left:36pt">1) Definition</p>
+<p style="padding-left:36pt"><span style="font-weight:700">A technique that reduces high-dimensional data to low-dimensional data</span></p>
+<p style="padding-left:36pt">2) Why it is needed</p>
+<p style="padding-left:36pt"><span style="font-weight:700">To find the components that best represent the distribution of multidimensional data</span></p>
+<p style="padding-left:36pt">3) Characteristics</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;text-decoration:underline;color:#ff0000">The number of principal components is less than or equal to the number of dimensions of the original sample</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;text-decoration:underline;color:#ff0000">When the data is projected onto a single axis, the axis with the largest variance is the first principal component (PC 1)</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;text-decoration:underline;color:#ff0000">The data is linearly transformed into a new coordinate system so that the axis with the second-largest variance becomes the second principal component</span></p>
+<p style="padding-left:36pt">4) Curse of dimensionality</p>
+<p style="padding-left:36pt">We need a way to reduce dimensions while minimizing the loss of information. That method is PCA.</p>
+<p style="">&#8203;</p>
+<p style="">&#8203;</p>
+<p style=""><span style="font-weight:700;background:#ffff00;font-size:13pt">2. Principal Component Analysis (PCA)</span></p>
+<p style=""><span style="text-decoration:underline;color:#1155cc">https://ddongwon.tistory.com/114</span></p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">1)</span>Definition</p>
+<p style="padding-left:36pt"><span style="font-weight:700;color:#ff0000">Based on the relationships between variables (covariance, correlation coefficient)</span>, it extracts new variables (principal components) that minimize information loss.</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">2)</span>In short</p>
+<p style="padding-left:36pt"><span style="font-weight:700">Among the principal components, select only the PCs that explain 80% or more of the total variation. That is dimensionality reduction. </span>For example, out of waist/thigh circumference, length and knee height, knowing only the main components (waist, length) is enough to buy trousers.</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">3)</span>Cautions</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;text-decoration:underline;color:#ff0000">Standardization is required, </span>because the scale must be similar to that of the original explanatory variables. <span style="text-decoration:underline">Standardization, normalization, robust scaling</span>, etc. are needed; standardization is used most often.</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">4)</span><span style="font-weight:700;color:#ff0000">Eigenvalues, eigenvectors</span>, and their relationship to the covariance matrix</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Compute the eigenvalues and eigenvectors of the covariance matrix and, based on them, <span style="font-weight:700;text-decoration:underline;color:#ff0000">use the components as principal components in descending order of eigenvalue (variance of the principal component)</span></p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">5)</span>Choosing how many principal components to use in the model</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;color:#ff0000">Using the contribution ratio of principal components</span></p>
+<p style="padding-left:36pt"><span style="font-weight:700;text-decoration:underline">1) By eigenvalue: it must be greater than 1.</span></p>
+<p style="padding-left:36pt"><span style="font-weight:700;text-decoration:underline">2) Cumulative eigenvalue ratio (covariance-based, CumEigenvalueRatio) must be greater than 80%.</span></p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;color:#ff0000">Using a scree plot</span></p>
+<p style="padding-left:36pt">Choose the number of PCs for the model at the point where the eigenvalues drop sharply (elbow)</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700;color:#ff0000">-</span><span style="font-weight:700;color:#ff0000">When principal components are used as explanatory variables, their p-values must be smaller than the significance level.</span></p>
+<p style="">&#8203;</p>
+<p style="">&#8203;</p>
+<p style=""><span style="font-weight:700;font-size:18pt">3. Time Series Analysis</span></p>
+<p style=""><span style="font-weight:700;background:#ffff00;font-size:13pt">1. Time Series Analysis</span></p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">1)</span>Time series analysis</p>
+<p style="padding-left:36pt">1) Definition</p>
+<p style="padding-left:36pt"><span style="font-weight:700;text-decoration:underline">For time-series data (data collected over time)</span>, <span style="font-weight:700;color:#ff0000">the state or property in which its stochastic properties (mean, variance) do not change (stay constant) over time</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;font-weight:700">-</span><span style="font-weight:700;text-decoration:underline">When stationarity is satisfied</span>, a given time point and its past data are independent of each other.</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Making a series stationary means roughly stabilizing its <span style="font-weight:700;text-decoration:underline">mean and variance</span>. To do this, we use differencing.</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Use differencing to remove the trend, or apply a transformation that satisfies normality, and then analyze (ARMA).</p>
+<p style="padding-left:72pt">&#8203;</p>
+<p style="padding-left:36pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">2)</span>Time series analysis models</p>
+<p style="padding-left:36pt"><span style="font-weight:700">1) AR model (autoregressive model)</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Definition :</p>
+<p style="padding-left:72pt">A regression model in which the data from P time points earlier (explanatory variable) directly affects the current data (target variable).</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>How to identify</p>
+<p style="padding-left:72pt">1) Autocorrelation function, ACF</p>
+<p style="padding-left:72pt">2) Partial autocorrelation function, PACF</p>
+<p style="padding-left:72pt">⇒ <span style="font-weight:700;color:#ff0000">In an AR model, generally </span><span style="font-weight:700;text-decoration:underline;color:#ff0000">the ACF decays gradually</span><span style="font-weight:700;color:#ff0000"> and </span><span style="font-weight:700;text-decoration:underline;color:#ff0000">the PACF cuts off</span><span style="font-weight:700;color:#ff0000">.</span></p>
+<p style="padding-left:72pt">&#8203;</p>
+<p style="padding-left:36pt">2) MA model (moving average model)</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Definition :</p>
+<p style="padding-left:72pt">A combination of a finite number of white-noise terms; <span style="font-weight:700;text-decoration:underline">a model that is always stationary</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>How to identify :</p>
+<p style="padding-left:72pt">⇒ <span style="font-weight:700;text-decoration:underline;color:#ff0000">The opposite of the AR model: </span><span style="font-weight:700">the ACF cuts off and the PACF decays</span></p>
+<p style="padding-left:36pt">&#8203;</p>
+<p style="padding-left:36pt"><span style="font-weight:700">3) Differencing</span></p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Definition:</p>
+<p style="padding-left:72pt">The difference between the data at the current time point and at p time points earlier; applied to make time-series data stationary (removing an increasing or decreasing trend).</p>
+<p style="padding-left:72pt">&#8203;</p>
+<p style="padding-left:36pt">4) ARMA(p,q) model</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Definition : <span style="font-weight:700">AR(p) + MA(q)</span></p>
+<p style="padding-left:72pt">The autoregressive moving average model. A combination of the AR and MA models.</p>
+<p style="padding-left:72pt">&#8203;</p>
+<p style="padding-left:36pt">5) ARIMA(p,d,q) model</p>
+<p style="padding-left:72pt;text-indent:-18pt"><span class="lbl" style="min-width:18pt;">-</span>Definition : <span style="font-weight:700">AR(p) + differencing of order d, I(d) + MA(q)</span></p>
+<p style="padding-left:72pt">The autoregressive integrated (differenced) moving average model.</p>
+</div>
+</body>
+</html>

@@ -53,8 +53,20 @@ ok("BFS·DFS 풀네임 표시", host.innerHTML.includes("Breadth-First Search") 
 ok("애니메이션 7개 canvas", (host.innerHTML.match(/data-theory-canvas=/g) || []).length === 7);
 api.render(host, "mathematics", "ko");
 ok("준비 중 카테고리 페이지", host.innerHTML.includes("Mathematics") && host.innerHTML.includes("곧 더 많은 개념 강의"));
+const dataScienceHost = { innerHTML: "", querySelectorAll: function () { return []; } };
+api.render(dataScienceHost, "data-science", "en");
+ok("Data Science 원문 Part 1·2 토글", dataScienceHost.innerHTML.includes("BIG DATA Analysis (1)") && dataScienceHost.innerHTML.includes("BIG DATA Analysis (2)"));
+ok("Data Science 영어 원문 경로", dataScienceHost.innerHTML.includes("part-1-en.html") && dataScienceHost.innerHTML.includes("part-2-en.html"));
+const dataScienceKo = { innerHTML: "", querySelectorAll: function () { return []; } };
+api.render(dataScienceKo, "data-science", "ko");
+ok("Data Science 한국어 원문 경로", dataScienceKo.innerHTML.includes("part-1-ko.html") && dataScienceKo.innerHTML.includes("part-2-ko.html"));
 const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
-ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css?v=20261210-dnd-about"') && html.includes('src="theory_study.js?v=20261210-dnd-about"'));
+ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css?v=20261210-big-data"') && html.includes('src="theory_study.js?v=20261210-big-data"'));
+ok("Big Data 원본 4개 파일 보존", [["part-1-en.html", "BIG_DATA_분석-1_EN.html"], ["part-2-en.html", "BIG_DATA_분석-2_EN.html"], ["part-1-ko.html", "BIG_DATA_분석-1_KO.html"], ["part-2-ko.html", "BIG_DATA_분석-2_KO.html"]].every(pair => {
+  const copied = fs.readFileSync(path.join(site, "theory", "big-data", pair[0]));
+  const original = fs.readFileSync(path.join("C:", "Users", "ktrau", "Downloads", pair[1]));
+  return copied.equals(original);
+}));
 ok("AI 카드는 전용 이미지 사용", fs.readFileSync(path.join(site, "theory_study.js"), "utf8").includes("assets/courses/ai_theory.png") && fs.existsSync(path.join(site, "assets", "courses", "ai_theory.png")));
 ok("Data Science 카드는 전용 이미지 사용", fs.readFileSync(path.join(site, "theory_study.js"), "utf8").includes("assets/courses/data_science_theory.png") && fs.existsSync(path.join(site, "assets", "courses", "data_science_theory.png")));
 ok("Python 카드는 상단 크롭 전용 이미지 사용", cards.includes("python_theory.png") && cards.includes("object-position:left top") && fs.existsSync(path.join(site, "assets", "courses", "python_theory.png")));

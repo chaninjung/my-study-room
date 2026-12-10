@@ -329,6 +329,25 @@
         "This public learning space will soon include more concept lessons. For now, start with Search Algorithms in Artificial Intelligence.")) +
       '</p></section></div>';
   }
+  function dataScienceHtml(lang) {
+    var ko = lang === "ko", suffix = ko ? "ko" : "en";
+    var parts = [1, 2].map(function (part) {
+      return '<details class="theoryLesson bigDataLesson"' + (part === 1 ? " open" : "") + '>' +
+        '<summary class="theoryLessonSummary"><span class="theoryLessonNo">PART ' + part + '</span>' +
+        '<span class="theoryLessonTitle"><b>BIG DATA Analysis (' + part + ')</b><small>' +
+        esc(ko ? "원본 문서 · 강조 색상과 구조 그대로" : "Original document · formatting and highlights preserved") +
+        '</small></span><span class="theoryLessonToggle" aria-hidden="true"></span></summary>' +
+        '<div class="bigDataFrameWrap"><iframe class="bigDataFrame" src="theory/big-data/part-' + part + '-' + suffix +
+        '.html" title="BIG DATA Analysis Part ' + part + '" loading="lazy"></iframe></div></details>';
+    }).join("");
+    return pageHeader(lang) +
+      '<section class="theoryHero dataScienceHero"><span class="theoryEyebrow">DATA SCIENCE · OPEN NOTES</span><h1>Big Data Analysis</h1>' +
+      '<p>' + esc(ko
+        ? "Prediction과 Classification 모델을 중심으로 정리한 원문 노트입니다. 빨간색 강조, 노란색 형광펜, 구조와 문장을 원본 그대로 표시합니다."
+        : "Original notes covering prediction and classification models. Red emphasis, yellow highlights, structure, and wording are preserved exactly as authored.") +
+      '</p><div class="theoryHeroTags"><span>Prediction</span><span>Classification</span><span>Regression</span><span>Ensemble</span><span>Neural Networks</span></div></section>' +
+      '<div class="bigDataLessons">' + parts + '</div></div>';
+  }
   function stop() {
     if (timer !== null) {
       clearInterval(timer);
@@ -661,7 +680,9 @@
     if (!host) return;
     stop();
     var category = categories.filter(function (cat) { return cat.id === categoryId; })[0] || categories[0];
-    host.innerHTML = category.id === "ai" ? aiHtml(lang) : comingSoonHtml(category, lang);
+    host.innerHTML = category.id === "ai" ? aiHtml(lang)
+      : category.id === "data-science" ? dataScienceHtml(lang)
+      : comingSoonHtml(category, lang);
     if (category.id === "ai") startAnimation(host);
   }
   window.__TheoryStudy = { categories: categories, sectionHtml: sectionHtml, dndSummaryHtml: dndSummaryLessonHtml, render: render, stop: stop };
