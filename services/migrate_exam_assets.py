@@ -136,7 +136,6 @@ def sanitize_hungarian_payload(payload: dict) -> dict:
         ("Dél-Koreából jöttem. Koreai vagyok.", "Francia vagyok."),
         ("Budapesten, Pesten élek.\n", ""),
         ("Diák vagyok. Az ELTE-n tanulok.", "Diák vagyok és egyetemen tanulok."),
-        ("Student Name vagyok.", "Shanel vagyok."),
         ("A nevem Chanin.", "A nevem Shanel."),
         ("Én lakom Chanin.", "Én lakom Shanel."),
         ("Chanin beszél.", "Shanel beszél."),
@@ -288,14 +287,18 @@ def main() -> int:
         COURSES / "hungarian-language" / "data" / "hungarian_questions.js",
         "site/hungarian_questions.js",
     )
-    hungarian_exam_prep = COURSES / "hungarian-language" / "data" / "hungarian_exam_prep.js"
+    hungarian_exam_prep_path = os.getenv("HUNGARIAN_EXAM_PREP_SOURCE_PATH", "").strip()
+    if not hungarian_exam_prep_path:
+        raise RuntimeError("HUNGARIAN_EXAM_PREP_SOURCE_PATH is not set.")
+    hungarian_exam_prep = Path(hungarian_exam_prep_path).resolve()
     if not hungarian_exam_prep.is_file():
         raise RuntimeError(f"Could not find {hungarian_exam_prep.name}.")
-    dnd_source = source_from_history(
-        ROOT / "web" / "offline" / "TheoryTest1_PracticeExam.html",
-        "TheoryTest1_PracticeExam.html",
-        "site/index.html",
-    )
+    dnd_source_path = os.getenv("DND_BASE_SOURCE_PATH", "").strip()
+    if not dnd_source_path:
+        raise RuntimeError("DND_BASE_SOURCE_PATH is not set.")
+    dnd_source = Path(dnd_source_path).resolve()
+    if not dnd_source.is_file():
+        raise RuntimeError(f"Could not find {dnd_source.name}.")
     assets = {
         "ids": {
             "questions": extract_assignment_json(

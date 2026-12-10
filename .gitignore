@@ -27,3 +27,17 @@ courses/methods-and-tools-for-ai-application/notebooks/
 .env
 .env.*
 /services/.exam-assets/
+
+# Personal/local-only content and legacy sensitive paths
+.vscode/tasks.json
+introductionTOdatascience/
+site/
+_urls.txt
+dnd_likely_exam_questions.md
+dnd_question_classification.md
+dnd_theory_test1_ALL_QUESTIONS.md
+dnd_theory_test1_MOCK_EXAM.md
+dnd_theory_test1_MOCK_EXAM_2_formulas.md
+dnd_theory_test1_NUMPY_30.md
+TheoryTest1_PracticeExam.html
+courses/hungarian-language/data/hungarian_exam_prep.js
