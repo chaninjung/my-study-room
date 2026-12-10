@@ -6,7 +6,7 @@
     { id: "ai", icon: "AI", className: "ai", image: "assets/courses/ai_theory.png", title: "Artificial Intelligence", ko: "인공지능",
       desc: { ko: "탐색, 에이전트, 학습의 핵심 개념", en: "Core ideas in search, agents, and learning" }, ready: true },
     { id: "data-science", icon: "DS", className: "data", image: "assets/courses/data_science_theory.png", title: "Data Science", ko: "데이터 과학",
-      desc: { ko: "데이터 분석과 모델 평가의 기초", en: "Foundations of analysis and model evaluation" } },
+      desc: { ko: "회귀·분류·앙상블·신경망 원문 정리", en: "Regression, classification, ensembles, and neural networks" }, ready: true },
     { id: "mathematics", icon: "∑", className: "math", image: "assets/courses/mathematics_theory.png", title: "Mathematics", ko: "수학",
       desc: { ko: "AI와 컴퓨팅에 필요한 수학 개념", en: "Mathematical ideas behind AI and computing" } },
     { id: "python", icon: "Py", className: "python", image: "assets/courses/python_theory.png", title: "Python", ko: "파이썬",
@@ -21,15 +21,16 @@
     return '<section class="theorySection" aria-labelledby="theoryStudyTitle">' +
       '<div class="theorySectionHead"><div><h2 id="theoryStudyTitle">Theory Study</h2><p>' +
       esc(local(lang, "로그인 없이 읽고 배우는 개념 학습 자료", "Concept lessons you can study without signing in")) +
-      '</p></div><span class="theoryPublic">● ' + esc(local(lang, "무료 공개", "Public")) + '</span></div>' +
+      '</p></div><span class="theoryPublic">' + esc(local(lang, "로그인 없이 열람", "Open access")) + '</span></div>' +
       '<div class="theoryGrid">' + categories.map(function (cat) {
         return '<button class="libCard theoryCard ' + cat.className + '" type="button" data-theory-category="' + cat.id + '">' +
           '<div class="libCover theoryCover"><img class="libCoverImg" src="' + esc(cat.image) + '" alt="" loading="lazy"' +
           (cat.id === "python" ? ' style="object-position:left top"' : "") + '></div>' +
           '<div class="libBody"><div class="libTitle">' + esc(cat.title) + '</div>' +
           '<div class="libSub">' + esc(cat.desc[lang] || cat.desc.ko) + '</div>' +
-          '<div class="libFoot"><span>' + (cat.ready ? "Basic AI" : esc(local(lang, "준비 중", "Coming soon"))) +
-          '</span><span class="theoryPublicMini">' + esc(local(lang, "공개", "Public")) + '</span></div></div></button>';
+          '<div class="libFoot"><span>' + (cat.id === "ai" ? "Basic AI" : cat.id === "data-science" ? "Part 1 · Part 2" : esc(local(lang, "준비 중", "Coming soon"))) +
+          '</span>' + (cat.ready ? '<span class="theoryPublicMini">' + esc(local(lang, "학습 자료", "Study notes")) + '</span>' : "") +
+          '</div></div></button>';
       }).join("") + '</div></section>';
   }
   function pageHeader(lang) {
