@@ -76,6 +76,7 @@ ok("Deep Learning 토글과 2열 grid 생성", (deepHtml.match(/deepLearningNote
 ok("Deep Learning Part 1·2·3과 수식 보존", deepHtml.includes("Part 1") && deepHtml.includes("Part 2") && deepHtml.includes("Part 3") && deepHtml.includes("$h_") && deepHtml.includes("$"));
 ok("Deep Learning 원문의 표 변환", deepHtml.includes("deepLearningTableWrap") && deepHtml.includes("평균제곱오차"));
 const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
+ok("첫 방문 기본 언어는 한국어", /return "ko";\s*\/\* 기본 언어 = 한국어/.test(html));
 ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css?v=20261211-deep-learning"') && html.includes('src="theory_study.js?v=20261211-deep-learning"'));
 ok("Big Data 원본 4개 파일 보존", [["part-1-en.html", "BIG_DATA_분석-1_EN.html"], ["part-2-en.html", "BIG_DATA_분석-2_EN.html"], ["part-1-ko.html", "BIG_DATA_분석-1_KO.html"], ["part-2-ko.html", "BIG_DATA_분석-2_KO.html"]].every(pair => {
   const copied = fs.readFileSync(path.join(site, "theory", "big-data", pair[0]));
