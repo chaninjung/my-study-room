@@ -1,0 +1,132 @@
+name: Export encrypted DND Theory 2 markdown
+
+on:
+  workflow_dispatch:
+    inputs:
+      public_key:
+        description: Base64-encoded one-time public key
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Decrypt and parse private Theory 2 source
+        env:
+          THEORY_TEST2_AES_KEY: ${{ secrets.THEORY_TEST2_AES_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/export"
+          openssl enc -d -aes-256-cbc -pbkdf2 \
+            -pass env:THEORY_TEST2_AES_KEY \
+            -in services/private/theory_test2_practice_mcq.md.enc \
+            -out "$RUNNER_TEMP/export/source.md"
+          node services/parse_theory_test2.js "$RUNNER_TEMP/export/source.md" \
+            > "$RUNNER_TEMP/export/data.json"
+
+      - name: Build tagged markdown
+        run: |
+          node <<'NODE'
+          const fs = require("fs");
+          const data = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/export/data.json", "utf8"));
+          const qs = data.questions;
+          if (qs.length !== 119) throw new Error(`Expected 119 questions, got ${qs.length}`);
+          const groups = new Map();
+          for (const q of qs) {
+            if (!groups.has(q.category)) groups.set(q.category, []);
+            groups.get(q.category).push(q);
+          }
+          const lines = [
+            "# DND Theory Test 2 — Professor's 119 Example Questions",
+            "",
+            "> Private study export. Keep this file local; do not publish or commit it.",
+            "",
+            "## Scope summary",
+            "",
+            "- Questions: 119",
+            "- Pass rule: 50%; the full 119-question practice set therefore requires 59.5 points.",
+            "- Every question is tagged with lecture, category, source, and question ID.",
+            "",
+            "| Category | Lecture | Questions |",
+            "|---|---|---:|"
+          ];
+          for (const [category, list] of groups) {
+            lines.push(`| ${category} | ${list[0].lecture} | ${list.length} |`);
+          }
+          lines.push("", "---", "");
+          for (const [category, list] of groups) {
+            lines.push(`# ${category}`, "", `**Lecture:** ${list[0].lecture}`, "");
+            list.forEach((q, index) => {
+              lines.push(
+                `## ${index + 1}. ${q.id} · ${q.topic || category}`,
+                "",
+                `- **Lecture:** ${q.lecture}`,
+                `- **Category / Subtopic:** ${q.category}`,
+                `- **Source:** Professor's Theory test 2 example list`,
+                `- **Scope tag:** Theory 2`,
+                `- **Question:** ${q.number}`,
+                "",
+                `**Question** — ${q.prompt}`,
+                ""
+              );
+              q.options.forEach((option, i) => lines.push(`- **${String.fromCharCode(65 + i)}.** ${option}`));
+              lines.push(
+                "",
+                `**Answer:** ${q.correct.join(", ")}`,
+                "",
+                `**Explanation:** ${q.explanation}`,
+                "",
+                "---",
+                ""
+              );
+            });
+          }
+          fs.writeFileSync(process.env.RUNNER_TEMP + "/export/DND_Theory2_Professor_119.md", lines.join("\n"), "utf8");
+          NODE
+
+      - name: Encrypt export with one-time public key
+        env:
+          PUBLIC_KEY_BASE64: ${{ inputs.public_key }}
+        run: |
+          node <<'NODE'
+          const fs = require("fs");
+          const crypto = require("crypto");
+          const dir = process.env.RUNNER_TEMP + "/export";
+          const publicKey = Buffer.from(process.env.PUBLIC_KEY_BASE64, "base64");
+          const aesKey = crypto.randomBytes(32);
+          const iv = crypto.randomBytes(12);
+          const cipher = crypto.createCipheriv("aes-256-gcm", aesKey, iv);
+          const ciphertext = Buffer.concat([
+            cipher.update(fs.readFileSync(dir + "/DND_Theory2_Professor_119.md")),
+            cipher.final()
+          ]);
+          const envelope = {
+            algorithm: "RSA-OAEP-SHA256 + AES-256-GCM",
+            encryptedKey: crypto.publicEncrypt(
+              { key: publicKey, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256" },
+              aesKey
+            ).toString("base64"),
+            iv: iv.toString("base64"),
+            tag: cipher.getAuthTag().toString("base64"),
+            data: ciphertext.toString("base64")
+          };
+          fs.writeFileSync(dir + "/dnd-theory2-envelope.json", JSON.stringify(envelope), "utf8");
+          fs.rmSync(dir + "/source.md");
+          fs.rmSync(dir + "/data.json");
+          fs.rmSync(dir + "/DND_Theory2_Professor_119.md");
+          NODE
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-dnd-theory2
+          path: ${{ runner.temp }}/export/dnd-theory2-envelope.json
+          retention-days: 1
