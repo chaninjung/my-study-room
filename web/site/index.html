@@ -1348,21 +1348,14 @@ details.more .rowGrid{border-top:1px solid var(--border)}
    - questionField(q, "prompt"): q.prompt_ko / q.prompt_en 선택
 */
 var LANGS = ["ko", "en"];
-var LANG_DEFAULT_VERSION = "ko-default-20261211";
 var LANG = (function () {
   try {
     if (typeof localStorage !== "undefined") {
-      var appliedVersion = localStorage.getItem("dnd_tt1_lang_default_version");
-      if (appliedVersion !== LANG_DEFAULT_VERSION) {
-        localStorage.setItem("dnd_tt1_lang", "ko");
-        localStorage.setItem("dnd_tt1_lang_default_version", LANG_DEFAULT_VERSION);
-        return "ko";
-      }
       var v = localStorage.getItem("dnd_tt1_lang");
       if (LANGS.indexOf(v) !== -1) return v;
     }
   } catch (e) { /* ignore */ }
-  return "ko";          /* 기본 언어 = 한국어 (저장된 설정이 없을 때) */
+  return "en";          /* 기본 언어 = 영어 (저장된 설정이 없을 때) */
 })();
 
 function setLang(v) {
