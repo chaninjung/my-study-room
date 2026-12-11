@@ -7,6 +7,8 @@
       desc: { ko: "탐색, 에이전트, 학습의 핵심 개념", en: "Core ideas in search, agents, and learning" }, ready: true },
     { id: "data-science", icon: "DS", className: "data", image: "assets/courses/data_science_theory.png", title: "Data Science", ko: "데이터 과학",
       desc: { ko: "회귀·분류·앙상블·신경망 원문 정리", en: "Regression, classification, ensembles, and neural networks" }, ready: true },
+    { id: "deep-learning", icon: "DL", className: "deep", image: "assets/courses/dnd.jpg", title: "Deep Learning", ko: "딥러닝",
+      desc: { ko: "기초 모델부터 CNN·Transformer까지 통합 이론", en: "A connected guide from core models to CNNs and Transformers" }, ready: true },
     { id: "mathematics", icon: "∑", className: "math", image: "assets/courses/mathematics_theory.png", title: "Mathematics", ko: "수학",
       desc: { ko: "AI와 컴퓨팅에 필요한 수학 개념", en: "Mathematical ideas behind AI and computing" } },
     { id: "python", icon: "Py", className: "python", image: "assets/courses/python_theory.png", title: "Python", ko: "파이썬",
@@ -28,7 +30,7 @@
           (cat.id === "python" ? ' style="object-position:left top"' : "") + '></div>' +
           '<div class="libBody"><div class="libTitle">' + esc(cat.title) + '</div>' +
           '<div class="libSub">' + esc(cat.desc[lang] || cat.desc.ko) + '</div>' +
-          '<div class="libFoot"><span>' + (cat.id === "ai" ? "Basic AI" : cat.id === "data-science" ? "Part 1 · Part 2" : esc(local(lang, "준비 중", "Coming soon"))) +
+          '<div class="libFoot"><span>' + (cat.id === "ai" ? "Basic AI" : cat.id === "data-science" ? "Part 1 · Part 2" : cat.id === "deep-learning" ? "Foundations · Architectures" : esc(local(lang, "준비 중", "Coming soon"))) +
           '</span>' + (cat.ready ? '<span class="theoryPublicMini">' + esc(local(lang, "학습 자료", "Study notes")) + '</span>' : "") +
           '</div></div></button>';
       }).join("") + '</div></section>';
@@ -351,6 +353,161 @@
         : "Original notes covering prediction and classification models. Red emphasis, yellow highlights, structure, and wording are preserved exactly as authored.") +
       '</p><div class="theoryHeroTags"><span>Prediction</span><span>Classification</span><span>Regression</span><span>Ensemble</span><span>Neural Networks</span></div></section>' +
       '<div class="bigDataLessons">' + parts + '</div></div>';
+  }
+  function deepLearningHtml(lang) {
+    var ko = lang === "ko";
+    return pageHeader(lang) +
+      '<section class="theoryHero deepLearningHero"><span class="theoryEyebrow">DEEP LEARNING · OPEN NOTES</span>' +
+      '<h1>Deep Learning</h1><p>' + esc(ko
+        ? "지도학습과 최적화의 기초에서 NumPy, CNN, RNN, Attention, Transformer까지 한 흐름으로 정리한 공개 학습 노트입니다. 큰 단원 안에서 필요한 작은 개념만 펼쳐 보세요."
+        : "A public concept guide connecting supervised learning and optimization with NumPy, CNNs, RNNs, attention, and Transformers. Open only the small topic you need within each larger unit.") +
+      '</p><div class="theoryHeroTags"><span>Foundations</span><span>NumPy</span><span>CNN</span><span>RNN</span><span>Attention</span><span>Transformer</span></div></section>' +
+      '<div class="deepLearningTools"><a href="theory/deep-learning/dnd-1-2.md" target="_blank" rel="noopener noreferrer">' +
+      esc(ko ? "원문 Markdown 열기 ↗" : "Open original Markdown ↗") + '</a><span>' +
+      esc(ko ? "기본은 모두 닫힘 · 한 행에 토글 2개" : "All notes start collapsed · two toggles per row") +
+      '</span></div><div id="deepLearningNotes" class="deepLearningNotes" aria-live="polite">' +
+      '<p class="deepLearningLoading">' + esc(ko ? "Deep Learning 노트를 불러오는 중…" : "Loading Deep Learning notes…") +
+      '</p></div></div>';
+  }
+  function inlineDeepMarkdown(value) {
+    return esc(value)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*(.+?)\*/g, "<em>$1</em>");
+  }
+  function deepMarkdownToHtml(lines) {
+    var html = [], listType = "", paragraph = [], tableRows = [];
+    function flushParagraph() {
+      if (paragraph.length) {
+        html.push("<p>" + paragraph.map(inlineDeepMarkdown).join("<br>") + "</p>");
+        paragraph = [];
+      }
+    }
+    function closeList() {
+      if (listType) { html.push("</" + listType + ">"); listType = ""; }
+    }
+    function isTableSeparator(line) {
+      return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+    }
+    function tableCells(line) {
+      return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(function (cell) {
+        return cell.trim().replace(/<br>/g, " ");
+      });
+    }
+    function flushTable() {
+      if (!tableRows.length) return;
+      var head = tableRows[0];
+      html.push('<div class="deepLearningTableWrap"><table><thead><tr>' +
+        head.map(function (cell) { return "<th>" + inlineDeepMarkdown(cell) + "</th>"; }).join("") +
+        "</tr></thead><tbody>" + tableRows.slice(1).map(function (row) {
+          return "<tr>" + row.map(function (cell) { return "<td>" + inlineDeepMarkdown(cell) + "</td>"; }).join("") + "</tr>";
+        }).join("") + "</tbody></table></div>");
+      tableRows = [];
+    }
+    lines.forEach(function (raw, index) {
+      var line = raw.replace(/\r$/, ""), bullet = /^\s*[*-]\s+(.+)$/.exec(line);
+      var ordered = /^\s*(\d+)\.\s+(.+)$/.exec(line);
+      if (!line.trim()) { flushParagraph(); closeList(); flushTable(); return; }
+      if (line.indexOf("|") !== -1 && (index + 1 < lines.length) && isTableSeparator(lines[index + 1])) {
+        flushParagraph(); closeList(); tableRows.push(tableCells(line)); return;
+      }
+      if (tableRows.length && line.indexOf("|") !== -1 && !isTableSeparator(line)) {
+        tableRows.push(tableCells(line)); return;
+      }
+      if (isTableSeparator(line)) return;
+      if (bullet || ordered) {
+        flushParagraph(); flushTable();
+        var nextType = bullet ? "ul" : "ol";
+        if (listType !== nextType) { closeList(); html.push("<" + nextType + ">"); listType = nextType; }
+        html.push("<li>" + inlineDeepMarkdown(bullet ? bullet[1] : ordered[2]) + "</li>");
+        return;
+      }
+      closeList(); flushTable(); paragraph.push(line);
+    });
+    flushParagraph(); closeList(); flushTable();
+    return html.join("");
+  }
+  function parseDeepLearningMarkdown(markdown) {
+    var lines = String(markdown || "").replace(/^\uFEFF/, "").split(/\r?\n/);
+    var part = "", group = "", notes = [], preface = [];
+    var currentNote = null;
+    lines.forEach(function (line) {
+      var partMatch = /^# (PART \d+\..+)$/.exec(line);
+      var groupMatch = /^## (.+)$/.exec(line);
+      var noteMatch = /^### (.+)$/.exec(line);
+      if (/^# Deep Network Development/.test(line)) return;
+      if (partMatch) {
+        part = partMatch[1].replace(/^PART /, "Part ");
+        group = "";
+        currentNote = null;
+        return;
+      }
+      if (groupMatch) {
+        group = groupMatch[1].replace(/^\[그룹 [^\]]+\]\s*/, "");
+        currentNote = null;
+        return;
+      }
+      if (noteMatch) {
+        currentNote = { part: part, group: group, title: noteMatch[1], lines: [] };
+        notes.push(currentNote);
+        return;
+      }
+      if (currentNote) currentNote.lines.push(line);
+      else if (!part && line.trim() && line.trim() !== "---") preface.push(line);
+    });
+    if (part.indexOf("Part 3") !== -1) {
+      var start = lines.findIndex(function (line) { return line.indexOf("# PART 3.") === 0; });
+      if (start !== -1) {
+        notes.push({
+          part: "Part 3 · Final check",
+          group: "시험 직전 최종 함정 점검",
+          title: "최종 체크리스트",
+          lines: lines.slice(start + 1).filter(function (line) { return line.trim() !== "---"; })
+        });
+      }
+    }
+    return { preface: preface, notes: notes };
+  }
+  function deepLearningNotesHtml(parsed, lang) {
+    var grouped = new Map(), fallbackPart = "", count = 0;
+    parsed.notes.forEach(function (note) {
+      var part = note.part || fallbackPart || (lang === "ko" ? "통합 노트" : "Integrated notes");
+      var key = part + "\u0000" + (note.group || part);
+      if (!grouped.has(key)) grouped.set(key, { part: part, group: note.group || part, notes: [] });
+      grouped.get(key).notes.push(note);
+    });
+    var sections = [];
+    grouped.forEach(function (section) {
+      var body = section.notes.map(function (note) {
+        count++;
+        return '<details class="deepLearningNote"><summary><span class="deepLearningNoteNo">' +
+          String(count).padStart(2, "0") + '</span><span class="deepLearningNoteTitle">' +
+          inlineDeepMarkdown(note.title) + '</span><span class="theoryLessonToggle" aria-hidden="true"></span></summary>' +
+          '<div class="deepLearningNoteBody">' + deepMarkdownToHtml(note.lines) + '</div></details>';
+      }).join("");
+      sections.push('<section class="deepLearningGroup"><div class="deepLearningGroupHead"><span>' +
+        esc(section.part) + '</span><h2>' + inlineDeepMarkdown(section.group) + '</h2></div>' +
+        '<div class="deepLearningGrid">' + body + '</div></section>');
+    });
+    return sections.join("");
+  }
+  function loadDeepLearningNotes(host, lang) {
+    var target = host && host.querySelector ? host.querySelector("#deepLearningNotes") : null;
+    if (!target || typeof window.fetch !== "function") return;
+    window.fetch("theory/deep-learning/dnd-1-2.md", { cache: "no-store" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.text();
+      })
+      .then(function (markdown) {
+        target.innerHTML = deepLearningNotesHtml(parseDeepLearningMarkdown(markdown), lang);
+        if (typeof window.__typesetQuestionMath === "function") window.__typesetQuestionMath();
+      })
+      .catch(function () {
+        target.innerHTML = '<p class="deepLearningError">' + esc(lang === "ko"
+          ? "공개 노트를 불러오지 못했습니다. 위의 원문 Markdown 링크를 사용해 주세요."
+          : "The public notes could not be loaded. Use the original Markdown link above.") + '</p>';
+      });
   }
   function stop() {
     if (timer !== null) {
@@ -686,9 +843,11 @@
     var category = categories.filter(function (cat) { return cat.id === categoryId; })[0] || categories[0];
     host.innerHTML = category.id === "ai" ? aiHtml(lang)
       : category.id === "data-science" ? dataScienceHtml(lang)
+      : category.id === "deep-learning" ? deepLearningHtml(lang)
       : comingSoonHtml(category, lang);
     if (category.id === "ai") startAnimation(host);
     if (category.id === "data-science") startDocumentFrames(host);
+    if (category.id === "deep-learning") loadDeepLearningNotes(host, lang);
   }
   function startDocumentFrames(host) {
     if (!host || !host.querySelectorAll) return;
@@ -712,5 +871,13 @@
       resize(frame);
     });
   }
-  window.__TheoryStudy = { categories: categories, sectionHtml: sectionHtml, dndSummaryHtml: dndSummaryLessonHtml, render: render, stop: stop };
+  window.__TheoryStudy = {
+    categories: categories,
+    sectionHtml: sectionHtml,
+    dndSummaryHtml: dndSummaryLessonHtml,
+    render: render,
+    stop: stop,
+    parseDeepLearningMarkdown: parseDeepLearningMarkdown,
+    deepLearningNotesHtml: deepLearningNotesHtml
+  };
 })();
