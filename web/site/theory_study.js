@@ -365,8 +365,22 @@
       '</p><div class="theoryHeroTags"><span>Foundations</span><span>NumPy</span><span>CNN</span><span>RNN</span><span>Attention</span><span>Transformer</span></div></section>' +
       '<div class="deepLearningTools"><a href="' + sourcePath + '" target="_blank" rel="noopener noreferrer">' +
       esc(ko ? "원문 Markdown 열기 ↗" : "Open original Markdown ↗") + '</a><span>' +
-      esc(ko ? "기본은 모두 닫힘 · 한 행에 토글 2개" : "All notes start collapsed · two toggles per row") +
-      '</span></div><div id="deepLearningNotes" class="deepLearningNotes" aria-live="polite">' +
+      esc(ko ? "기본은 모두 닫힘 · 토글은 한 줄에 하나씩 표시" : "All notes start collapsed · one toggle per row") +
+      '</span></div><details class="deepLearningAnimationLesson"><summary class="deepLearningAnimationSummary">' +
+      '<span class="deepLearningNoteNo">▶</span><span class="deepLearningAnimationTitle"><b>' +
+      esc(ko ? "움직이는 그림으로 배우는 Deep Learning" : "Animated Deep Learning Visual Guide") +
+      '</b><small>' + esc(ko
+        ? "46개 인터랙티브 데모 · 버튼·슬라이더·퀴즈 직접 조작"
+        : "46 interactive demos · control buttons, sliders, and quizzes") +
+      '</small></span><span class="theoryLessonToggle" aria-hidden="true"></span></summary>' +
+      '<div class="deepLearningAnimationBody"><div class="deepLearningAnimationTools"><a href="theory/deep-learning/DND_theory_animated.html" target="_blank" rel="noopener noreferrer">' +
+      esc(ko ? "새 탭에서 크게 보기 ↗" : "Open full-screen guide ↗") +
+      '</a><span>' + esc(ko
+        ? "열면 애니메이션이 시작됩니다. 원본 인터랙티브 문서는 한국어입니다."
+        : "Animations start when opened. The original interactive guide is in Korean.") +
+      '</span></div><iframe class="deepLearningAnimationFrame" data-deep-animation-src="theory/deep-learning/DND_theory_animated.html" title="' +
+      esc(ko ? "DND 이론 애니메이션" : "DND theory animations") + '"></iframe></div></details>' +
+      '<div id="deepLearningNotes" class="deepLearningNotes" aria-live="polite">' +
       '<p class="deepLearningLoading">' + esc(ko ? "Deep Learning 노트를 불러오는 중…" : "Loading Deep Learning notes…") +
       '</p></div></div>';
   }
@@ -517,6 +531,16 @@
           ? "공개 노트를 불러오지 못했습니다. 위의 원문 Markdown 링크를 사용해 주세요."
           : "The public notes could not be loaded. Use the original Markdown link above.") + '</p>';
       });
+  }
+  function startDeepLearningAnimation(host) {
+    var lesson = host && host.querySelector ? host.querySelector(".deepLearningAnimationLesson") : null;
+    var frame = lesson && lesson.querySelector ? lesson.querySelector(".deepLearningAnimationFrame") : null;
+    if (!lesson || !frame) return;
+    lesson.addEventListener("toggle", function () {
+      if (lesson.open && !frame.getAttribute("src")) {
+        frame.setAttribute("src", frame.getAttribute("data-deep-animation-src"));
+      }
+    });
   }
   function stop() {
     if (timer !== null) {
@@ -856,7 +880,10 @@
       : comingSoonHtml(category, lang);
     if (category.id === "ai") startAnimation(host);
     if (category.id === "data-science") startDocumentFrames(host);
-    if (category.id === "deep-learning") loadDeepLearningNotes(host, lang);
+    if (category.id === "deep-learning") {
+      startDeepLearningAnimation(host);
+      loadDeepLearningNotes(host, lang);
+    }
   }
   function startDocumentFrames(host) {
     if (!host || !host.querySelectorAll) return;

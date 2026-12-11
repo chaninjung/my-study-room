@@ -70,11 +70,13 @@ api.render(deepLearningHost, "deep-learning", "ko");
 ok("Deep Learning 공개 페이지 한국어 원문 연결", deepLearningHost.innerHTML.includes("DEEP LEARNING · OPEN NOTES") && deepLearningHost.innerHTML.includes("dnd-1-2.md"));
 api.render(deepLearningHost, "deep-learning", "en");
 ok("Deep Learning 공개 페이지 영어 번역 연결", deepLearningHost.innerHTML.includes("dnd-1-2-en.md") && deepLearningHost.innerHTML.includes("Open original Markdown"));
+ok("Deep Learning 인터랙티브 애니메이션 토글 연결", deepLearningHost.innerHTML.includes("Animated Deep Learning Visual Guide") &&
+  deepLearningHost.innerHTML.includes("DND_theory_animated.html") && deepLearningHost.innerHTML.includes("data-deep-animation-src"));
 const deepSource = fs.readFileSync(path.join(site, "theory", "deep-learning", "dnd-1-2.md"), "utf8");
 const parsedDeep = api.parseDeepLearningMarkdown(deepSource);
 ok("Deep Learning 원문 세부 토픽 분해", parsedDeep.notes.length === 34 && parsedDeep.notes.some(n => n.title.includes("CNN")));
 const deepHtml = api.deepLearningNotesHtml(parsedDeep, "ko");
-ok("Deep Learning 토글과 2열 grid 생성", (deepHtml.match(/deepLearningNote\"><summary/g) || []).length >= 24 && deepHtml.includes("deepLearningGrid"));
+ok("Deep Learning 토글과 단일 열 grid 생성", (deepHtml.match(/deepLearningNote\"><summary/g) || []).length >= 24 && deepHtml.includes("deepLearningGrid"));
 ok("Deep Learning Part 1·2·3과 수식 보존", deepHtml.includes("Part 1") && deepHtml.includes("Part 2") && deepHtml.includes("Part 3") && deepHtml.includes("$h_") && deepHtml.includes("$"));
 ok("Deep Learning 원문의 표 변환", deepHtml.includes("deepLearningTableWrap") && deepHtml.includes("평균제곱오차"));
 const deepEnglishSource = fs.readFileSync(path.join(site, "theory", "deep-learning", "dnd-1-2-en.md"), "utf8");
@@ -84,10 +86,13 @@ ok("Deep Learning 영어 번역 구조 보존", parsedDeepEnglish.notes.length =
 const deepEnglishHtml = api.deepLearningNotesHtml(parsedDeepEnglish, "en");
 ok("Deep Learning 영어 화면에 한국어 라벨 없음", deepEnglishHtml.includes("Final checklist") &&
   deepEnglishHtml.includes("Final trap-checking checklist") && !/[가-힣]/.test(deepEnglishHtml));
+const animatedSource = fs.readFileSync(path.join(site, "theory", "deep-learning", "DND_theory_animated.html"), "utf8");
+ok("Deep Learning 애니메이션 46개 데모 보존", (animatedSource.match(/data-d="/g) || []).length === 46 &&
+  animatedSource.includes("document.querySelectorAll('.demo')") && animatedSource.includes("requestAnimationFrame"));
 const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
 ok("첫 방문 기본 언어는 영어", /return "en";\s*\/\* 기본 언어 = 영어/.test(html));
 ok("잘못된 한국어 기본값 적용 사용자 복구", html.includes('ko-default-20261211') && html.includes('localStorage.setItem("dnd_tt1_lang", "en")'));
-ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css?v=20261211-deep-learning-en"') && html.includes('src="theory_study.js?v=20261211-deep-learning-en-final"'));
+ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css?v=20261211-deep-learning-animated"') && html.includes('src="theory_study.js?v=20261211-deep-learning-animated"'));
 ok("Big Data 원본 4개 파일 보존", [["part-1-en.html", "BIG_DATA_분석-1_EN.html"], ["part-2-en.html", "BIG_DATA_분석-2_EN.html"], ["part-1-ko.html", "BIG_DATA_분석-1_KO.html"], ["part-2-ko.html", "BIG_DATA_분석-2_KO.html"]].every(pair => {
   const copied = fs.readFileSync(path.join(site, "theory", "big-data", pair[0]));
   const original = fs.readFileSync(path.join("C:", "Users", "ktrau", "Downloads", pair[1]));
