@@ -963,7 +963,7 @@ details.more .rowGrid{border-top:1px solid var(--border)}
 
 /* 모의고사 세트 행: 좁은 칸에서도 읽기 좋게 2줄 배치
    1행: [실전] 모의고사 1 .......... 미응시 [시작]
-   2행: 15문항 · 45분 · 통과 7점                                    */
+   2행: 15문항 · 45분 · 통과 7.5점                                    */
 .mockRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px 10px;
   align-items:center;padding:12px 16px;border-bottom:1px solid var(--surface-3);transition:background .15s}
 .mockRow:hover{background:var(--surface-2)}
@@ -1495,14 +1495,14 @@ var I18N2 = {
   "ov.quick":      { ko: "바로 시작", en: "Quick start" },
   "ov.recent":     { ko: "최근 기록", en: "Recent records" },
   "ov.seeAll":     { ko: "전체 기록 보기", en: "See all records" },
-  "ov.note":       { ko: "모의고사 1~%s 은 실제 시험 형식(15문항·45분·통과 7점), 이후 세트는 추가·연습 세트로 문제은행 전체를 커버합니다.",
-                     en: "Sets 1-%s follow the real exam format (15 questions, 45 min, pass 7); later extra/practice sets cover the whole bank." },
+  "ov.note":       { ko: "모의고사 1~%s 은 실제 시험 형식(15문항·45분·통과 7.5점), 이후 세트는 추가·연습 세트로 문제은행 전체를 커버합니다.",
+                     en: "Sets 1-%s follow the real exam format (15 questions, 45 min, pass 7.5); later extra/practice sets cover the whole bank." },
   "ov.noteT2":     { ko: "실전 모의고사는 10문항 · 30분 · 통과 5점 형식입니다. 교수님 예시 문제 119문항은 전체 Mock 1개와 10개 카테고리 연습으로 풀 수 있습니다.",
                      en: "Exam-format mocks use 10 Q · 30 min · pass 5. The professor's 119 example questions are available as one full Mock plus 10 category practices." },
   "mocks.title":   { ko: "모의고사 — 실제 시험 형식", en: "Mock exams — real exam format" },
   "mocks.final":   { ko: "🎯 최종 모의고사 (시험 전 마지막 점검)", en: "🎯 Final mock exam (last check before the test)" },
-  "mocks.finalNote": { ko: "실제 시험과 같은 구성(이론 9문항 + NumPy 6문항, 45분, 통과 7점)의 최종 세트와, 교수님 DOCX 예시 49문항을 순서대로 담은 전체 세트입니다. 노트·코드·계산기 없이 풀고, 끝나기 전에는 해설을 보지 마세요.",
-                       en: "Final sets in the real exam layout (9 theory + 6 NumPy questions, 45 min, pass 7) plus one full set holding all 49 professor's DOCX examples in their original order. No notes, no code, no calculator; do not peek at the explanations before you finish." },
+  "mocks.finalNote": { ko: "실제 시험과 같은 구성(이론 9문항 + NumPy 6문항, 45분, 통과 7.5점)의 최종 세트와, 교수님 DOCX 예시 49문항을 순서대로 담은 전체 세트입니다. 노트·코드·계산기 없이 풀고, 끝나기 전에는 해설을 보지 마세요.",
+                       en: "Final sets in the real exam layout (9 theory + 6 NumPy questions, 45 min, pass 7.5) plus one full set holding all 49 professor's DOCX examples in their original order. No notes, no code, no calculator; do not peek at the explanations before you finish." },
   "mocks.titleShort": { ko: "실제 시험 형식", en: "Exam format" },
   "mocks.real":    { ko: "실전 세트 (1~%s)", en: "Exam-format sets (1-%s)" },
   "mocks.extra":   { ko: "추가 · 연습 세트 (%s~%s)", en: "Extra & practice sets (%s-%s)" },
@@ -1623,8 +1623,8 @@ var I18N2 = {
   "tier.quick":     { ko: "중요도 연습 (A 먼저, 그다음 B)", en: "Practice by priority (A first, then B)" },
   "tier.filter":    { ko: "중요도 티어 (해제하면 제외)", en: "Priority tiers (uncheck to exclude)" },
   "tier.practice":  { ko: "이 티어만 풀기", en: "Practice this tier" },
-  "tier.meta":      { ko: "A: 49 (DOCX 그대로) · B: 47 (강조된 슬라이드) · C: 221 (우선순위 낮음) — 시험은 15문항, 통과 7점",
-                      en: "A: 49 (DOCX wording) · B: 47 (stressed slides) · C: 221 (lower priority) — the test is 15 questions, pass 7" },
+  "tier.meta":      { ko: "A: 49 (DOCX 그대로) · B: 47 (강조된 슬라이드) · C: 221 (우선순위 낮음) — 시험은 15문항, 통과 7.5점(50%)",
+                      en: "A: 49 (DOCX wording) · B: 47 (stressed slides) · C: 221 (lower priority) — the test is 15 questions, pass 7.5 (50%)" },
   "home.more":      { ko: "다른 방법 (실전 모드 · 전체 연습)", en: "Other ways (exam mode · full practice)" },
   "quiz.prev":              { ko: "&larr; 이전", en: "&larr; Previous" },
   "quiz.clear":             { ko: "응답 지우기", en: "Clear response" },
@@ -1862,7 +1862,7 @@ var I18N3 = {
   "cd.guide.h5":      { ko: "용어집", en: "Glossary" },
   "cd.guide.h5d":     { ko: "단어 411 + 핵심 문장", en: "411 terms + key sentences" },
   "cd.guide.tips":    { ko: "시험 팁", en: "Exam tips" },
-  "cd.guide.t1":      { ko: "실전 모의고사는 15문항·45분·통과 7점 (NumPy 6 + 이론 9)", en: "Mock exams are 15 questions · 45 min · pass 7 (6 NumPy + 9 theory)" },
+  "cd.guide.t1":   { ko: "실전 모의고사는 15문항·45분·통과 7.5점 (50%, NumPy 6 + 이론 9)", en: "Mock exams are 15 questions · 45 min · pass 7.5 (50%, 6 NumPy + 9 theory)" },
   "cd.guide.t2":      { ko: "채점: 정답 조합과 완전히 일치 = 1.0점, 한 개 틀림 = 0.5점, 두 개 이상 틀림 = 0점", en: "Grading: exact match = 1.0, one mistake = 0.5, two or more = 0" },
   "cd.guide.t3":      { ko: "보기 순서는 고정입니다 (해설의 A/B/C 표시와 일치) — 끝나기 전엔 해설을 보지 마세요", en: "Option order is fixed (matches the A/B/C labels in the explanations) — don't peek at explanations before finishing" },
   "cd.guide.t4":      { ko: "시간 제한 없이 풀고 싶으면 개요에서 '타이머 끄기'를 켜면 됩니다", en: "Prefer no time limit? Turn on 'timer off' in the Overview" },
@@ -2046,7 +2046,7 @@ var CURRICULUM = [
         /* 교수님이 나눈 큰 단원 — 이론1·이론2는 시험 범위(강의)로 나뉜다.
            scope: "t1" = 이론 테스트 1 범위(강의 1–6 + NumPy) · "t2" = 이론 테스트 2 범위(강의 7 이상)
                   → 문제·모의고사·오답·랜덤이 이 범위로 자동 필터된다.
-           exam : 그 단원 모의고사 형식 (없으면 데이터 기본값 = 15문항/45분/통과 7)
+           exam : 그 단원 모의고사 형식 (없으면 데이터 기본값 = 15문항/45분/50% 통과)
            ready:true 인 단원만 실제 문제/모의고사가 있고, 나머지는 '준비 중' 화면을 보여 준다. */
         sections: [
           { id: "theory1", label: { ko: "이론 1", en: "Theory 1" }, scope: "t1", ready: true },
@@ -2060,7 +2060,7 @@ var CURRICULUM = [
            ※ 세부 사항은 Moodle 공지, 일정은 바뀔 수 있다. 날짜는 로컬 시간(강의 슬롯). */
         schedule: [
           { id: "t1", name: { ko: "이론 테스트 1", en: "Theory test 1" }, at: "2026-11-05T17:45",
-            points: 15, need: 7,
+            points: 15, need: 7.5,
             note: { ko: "강의 1–6 + 실습 1–7 · 약 45분", en: "lectures 1–6 + practices 1–7 · ~45 min" },
             retake: { ko: "11/19 (목) 17:45", en: "Nov 19 (Thu), 17:45" } },
           { id: "hw", name: { ko: "과제 제출", en: "Homework assignment" }, at: "2026-11-19T00:00", late: "2026-11-26T23:59",
@@ -2559,8 +2559,9 @@ function pickExamSet(all, nTotal, nNumpy) {
   return shuffle(picked);
 }
 
-/* 통과 기준: 실전 모드는 meta.exam_pass, 연습 모드는 60% */
-function passLine(total, meta, isExam) {
+/* DND는 전체 모드에서 50%; 다른 과목은 기존 실전/연습 기준을 유지한다. */
+function passLine(total, meta, isExam, courseId) {
+  if (courseId === "dnd") return Math.round(Number(total || 0) * 0.5 * 10) / 10;
   if (isExam) return meta.exam_pass;
   return Math.ceil(total * 0.6 * 10) / 10;
 }
@@ -4389,12 +4390,18 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     }
     return MOCKS ? MOCKS.mocks.filter(function (m) { return (m.scope || "t1") === sc; }) : [];
   }
-  /* 지금 단원의 모의고사 형식 — 없으면 데이터 기본값(이론 테스트 1: 15문항/45분/통과 7) */
+  /* 지금 단원의 모의고사 형식 — 없으면 데이터 기본값(이론 테스트 1: 15문항/45분/50% 통과) */
   function sectionExam() {
     const s = sectionById(activeSectionId());
-    if (s && s.exam) return s.exam;
-    return { questions: META.exam_questions || 15, minutes: META.exam_minutes || 45,
-             pass: META.exam_pass || 7, numpy: (MOCKS && MOCKS.meta.numpy_per_mock) || 6 };
+    const exam = (s && s.exam) || {
+      questions: META.exam_questions || 15,
+      minutes: META.exam_minutes || 45,
+      pass: META.exam_pass || 7.5,
+      numpy: (MOCKS && MOCKS.meta.numpy_per_mock) || 6
+    };
+    return Object.assign({}, exam, {
+      pass: passLine(exam.questions, META, true, currentCourse().course.id)
+    });
   }
   function idsExamShortAnswers(scope) {
     if (currentCourse().course.id !== "ids" || !window.__IDS_SHORT_ANSWERS__) return [];
@@ -4532,7 +4539,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
       shortScores: {},
       results: null,
       total: 0,
-      pass: passLine(qs.length, META, cfg.mode === "exam" || cfg.mode === "mock")
+      pass: passLine(qs.length, META, cfg.mode === "exam" || cfg.mode === "mock", currentCourse().course.id)
     };
     qs.forEach(function (q) { S.answers[q.sid] = []; });
     setCrumb(crumbFor(cfg));
@@ -5780,14 +5787,23 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     const i = s.indexOf(" · ");
     return i === -1 ? s : s.slice(0, i);
   }
+  function historyPass(h) {
+    const stored = Number(h && h.pass);
+    const max = Number(h && h.max);
+    if (h && (h.course === "dnd" || (!h.course && stored === 7)) && max > 0) {
+      return Math.round(max * 0.5 * 10) / 10;
+    }
+    return stored;
+  }
   function histRowsHtml(limit) {
     const hist = store.history.slice(-limit).reverse();
     if (!hist.length) return '<tr><td colspan="4" class="muted">' + t("home.noRecords") + "</td></tr>";
     return hist.map(function (h) {
+      const pass = historyPass(h);
       return "<tr><td>" + esc(histDate(h)) + '</td><td class="hmode" title="' + esc(h.mode) + '">' +
         esc(histMode(h)) + "</td><td>" + h.total + " / " + h.max +
-        '</td><td class="' + (h.total >= h.pass ? "pass" : "fail") + '">' +
-        (h.total >= h.pass ? "PASS" : "FAIL") + "</td></tr>";
+        '</td><td class="' + (h.total >= pass ? "pass" : "fail") + '">' +
+        (h.total >= pass ? "PASS" : "FAIL") + "</td></tr>";
     }).join("");
   }
   function histTableHtml(limit) {
@@ -5799,6 +5815,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     const isFinal = !!m.final;
     const isReal = m.kind === "real";
     const tagKey = isFinal ? "home.mock.tagFinal" : (isReal ? "home.mock.tagReal" : "home.mock.tagExtra");
+    const pass = currentCourse().course.id === "dnd" ? passLine(m.questions.length, META, true, "dnd") : m.pass;
     /* 이론1 화면에서는 강의 7(이론2 범위) 문항이 섞인 세트가 몇 문항인지 알려 준다 */
     const mix = (m.l7 && sectionScope() === "t1") ? tf("mock.mixedL7", m.l7) + " · " : "";
     return '<div class="mockRow' + (isFinal ? " final" : "") + '">' +
@@ -5807,8 +5824,8 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
       '<span class="best">' + (best !== undefined ? tf("home.mock.best", best, m.questions.length) : t("home.mock.none")) + "</span>" +
       '<button class="btn sm primary" data-mock="' + m.id + '">' + t("home.start") + "</button>" +
       '<span class="meta">' + mix + (timerOffPref()
-        ? tf("home.mock.metaOff", m.questions.length, m.pass)
-        : tf("home.mock.meta", m.questions.length, m.minutes, m.pass)) + "</span>" +
+        ? tf("home.mock.metaOff", m.questions.length, pass)
+        : tf("home.mock.meta", m.questions.length, m.minutes, pass)) + "</span>" +
       "</div>";
   }
   /* 최종 모의고사(있으면)와 나머지 세트를 나눈다 — 지금 단원(범위)의 세트만 */
@@ -6663,7 +6680,8 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     const theory2LecturePanel = theory2LectureMocks.length
       ? panel(theory2LectureTitle, theory2LectureMocks.map(function (m) {
           return '<div class="rowGrid"><span class="name">' + esc(mockLabel(m)) + '</span>' +
-            '<span class="muted">' + esc(m.minutes + " min · " + m.pass + " pass") + "</span>" +
+            '<span class="muted">' + esc(m.minutes + " min · " + passLine(m.questions.length, META, true,
+              currentCourse().course.id) + " pass") + "</span>" +
             '<span class="grow"></span><button class="btn sm primary" data-mock="' +
             esc(m.id) + '">' + t("home.start") + "</button></div>";
         }).join(""), ' style="margin-bottom:16px"')
@@ -6831,7 +6849,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
       .slice(-8).reverse();
     const rows = hist.length
       ? hist.map(function (h) {
-          const passed = h.total >= h.pass;
+          const passed = h.total >= historyPass(h);
           return "<tr><td>" + esc(histDate(h)) + "</td><td>" + h.total + " / " + h.max + '</td><td class="' +
             (passed ? "pass" : "fail") + '">' + (passed ? "PASS" : "FAIL") + "</td></tr>";
         }).join("")
@@ -7640,7 +7658,8 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     });
     const rec = {
       date: new Date().toLocaleString(LANG === "en" ? "en-US" : "ko-KR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }),
-      mode: S.cfg.label, mk: S.cfg.mode, total: g.total, max: g.max, pass: S.pass,
+      mode: S.cfg.label, mk: S.cfg.mode, course: currentCourse().course.id,
+      total: g.total, max: g.max, pass: S.pass,
       /* 클라우드 동기화용 (기존 기록에는 없다 → 병합 시 내용 기반 키로 중복 제거) */
       at: new Date().toISOString(),
       id: "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
