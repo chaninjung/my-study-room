@@ -46,7 +46,11 @@
   function wireQuiz(host, lang) {
     var box = host.querySelector("#aiQuizBox");
     if (!box) return;
-    function redraw() { box.innerHTML = quizHtml(lang); bind(); }
+    function redraw() {
+      box.innerHTML = quizHtml(lang);
+      bind();
+      if (typeof window.__typesetQuestionMath === "function") window.__typesetQuestionMath();
+    }
     function bind() {
       box.querySelectorAll("[data-ai-option]").forEach(function (button) {
         button.onclick = function () {
@@ -71,6 +75,7 @@
       };
     }
     bind();
+    if (typeof window.__typesetQuestionMath === "function") window.__typesetQuestionMath();
   }
 
   function render(host, lang) {
@@ -119,6 +124,7 @@
       '<div class="aiQuizBox" id="aiQuizBox">' + quizHtml(lang) + '</div></section>' +
       '</div>';
     wireQuiz(host, lang);
+    if (typeof window.__typesetQuestionMath === "function") window.__typesetQuestionMath();
   }
 
   window.__AICourseUI = { render: render };

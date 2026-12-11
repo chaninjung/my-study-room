@@ -21,6 +21,19 @@
       media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap"></noscript>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [["$", "$"], ["\\(", "\\)"]],
+    displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <meta name="description" content="ELTE AI & Computer Science Study Hub — Deep Network Development (DND) mock exam practice for ELTE students (@inf.elte.hu). Practice exam-style questions and take mock exams to prepare for the real ELTE exam.">
 <title>My Study Room — 학습 허브</title>
 <link rel="icon" href="assets/favicon.ico">
@@ -72,6 +85,9 @@ a:hover{text-decoration:underline;text-underline-offset:2px}
 /* 한글은 단어 중간에서 줄바꿈되지 않게 (긴 영문·코드는 필요할 때만 분리) */
 .qText,.opt,.opt span,.expl,.prompt,.rBody,.sent,.card,.note,td,th{
   word-break:keep-all;overflow-wrap:anywhere}
+mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.qText mjx-container,.opt mjx-container,.expl mjx-container,.prompt mjx-container,
+.shortPrompt mjx-container,.shortGiven mjx-container{max-width:100%}
 /* 좁은 flex 행에서는 글자가 한 글자씩 쪼개지지 않도록 (min-content 를 단어 단위로 유지) */
 .rowGrid,.rowGrid .name,.rowGrid .muted,.mockRow,.mockRow .name,.mockRow .meta,.mockRow .best,
 .stat > div,.legend div,.ovRow,.sbItem,.sbCourseHead,.scoreChip{
@@ -4432,6 +4448,22 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
   function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
+  function typesetQuestionMath() {
+    const root = document.getElementById("app");
+    if (!root) return;
+    const run = function () {
+      if (!window.MathJax || !window.MathJax.typesetPromise) return;
+      window.MathJax.typesetClear([root]);
+      window.MathJax.typesetPromise([root]).catch(function (error) {
+        console.warn("Math rendering failed", error);
+      });
+    };
+    if (window.MathJax && window.MathJax.typesetPromise) run();
+    else if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+      window.MathJax.startup.promise.then(run);
+    }
+  }
+  window.__typesetQuestionMath = typesetQuestionMath;
   function el(id) { return document.getElementById(id); }
   function byLecture(list) {
     const m = {};
@@ -7332,6 +7364,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
       '<div class="ovRow">Not Answered<span>' + (groups.length - st.answered) + "</span></div></div>" +
       '<div class="sideSubmit"><button class="btn primary wide" id="submitShort">' +
       t("quiz.submit") + "</button></div></aside></div>";
+    typesetQuestionMath();
     document.querySelectorAll("[data-short]").forEach(function (input) {
       input.oninput = function () { S.shortResponses[input.getAttribute("data-short")] = input.value; };
     });
@@ -7492,6 +7525,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
       '<div class="note">' + esc(S.cfg.label) + " · " + tf("quiz.answeredOf", st.answered, n) +
       " · " + t("quiz.halfNote") + "</div></div>";
 
+    typesetQuestionMath();
     document.querySelectorAll(".opt").forEach(function (o) {
       o.onclick = function () { toggleOption(q, o.getAttribute("data-k")); };
     });
@@ -7709,6 +7743,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
       '<button class="btn" id="copyBtn">' + t("res.copy") + "</button>" +
       "</div></div></div>" +
       '<div class="note" style="margin-bottom:12px">' + t("res.legend") + "</div>" + rows + shortReview;
+    typesetQuestionMath();
     document.querySelectorAll("[data-short-score]").forEach(function (button) {
       button.onclick = function () {
         S.shortScores[button.getAttribute("data-short-score")] = parseInt(button.getAttribute("data-score"), 10);
