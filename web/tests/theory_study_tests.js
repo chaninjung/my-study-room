@@ -81,10 +81,13 @@ const deepEnglishSource = fs.readFileSync(path.join(site, "theory", "deep-learni
 const parsedDeepEnglish = api.parseDeepLearningMarkdown(deepEnglishSource);
 ok("Deep Learning 영어 번역 구조 보존", parsedDeepEnglish.notes.length === parsedDeep.notes.length &&
   deepEnglishSource.includes("## [Group 1-A]") && deepEnglishSource.includes("## [Group 2-A]"));
+const deepEnglishHtml = api.deepLearningNotesHtml(parsedDeepEnglish, "en");
+ok("Deep Learning 영어 화면에 한국어 라벨 없음", deepEnglishHtml.includes("Final checklist") &&
+  deepEnglishHtml.includes("Final trap-checking checklist") && !/[가-힣]/.test(deepEnglishHtml));
 const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
 ok("첫 방문 기본 언어는 영어", /return "en";\s*\/\* 기본 언어 = 영어/.test(html));
 ok("잘못된 한국어 기본값 적용 사용자 복구", html.includes('ko-default-20261211') && html.includes('localStorage.setItem("dnd_tt1_lang", "en")'));
-ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css?v=20261211-deep-learning-en"') && html.includes('src="theory_study.js?v=20261211-deep-learning-en"'));
+ok("CSS와 JS가 index에 연결", html.includes('href="theory_study.css?v=20261211-deep-learning-en"') && html.includes('src="theory_study.js?v=20261211-deep-learning-en-final"'));
 ok("Big Data 원본 4개 파일 보존", [["part-1-en.html", "BIG_DATA_분석-1_EN.html"], ["part-2-en.html", "BIG_DATA_분석-2_EN.html"], ["part-1-ko.html", "BIG_DATA_분석-1_KO.html"], ["part-2-ko.html", "BIG_DATA_분석-2_KO.html"]].every(pair => {
   const copied = fs.readFileSync(path.join(site, "theory", "big-data", pair[0]));
   const original = fs.readFileSync(path.join("C:", "Users", "ktrau", "Downloads", pair[1]));

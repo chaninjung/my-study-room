@@ -444,7 +444,7 @@
         return;
       }
       if (groupMatch) {
-        group = groupMatch[1].replace(/^\[그룹 [^\]]+\]\s*/, "");
+        group = groupMatch[1].replace(/^\[(?:그룹|Group) [^\]]+\]\s*/, "");
         currentNote = null;
         return;
       }
@@ -473,9 +473,16 @@
     var grouped = new Map(), fallbackPart = "", count = 0;
     parsed.notes.forEach(function (note) {
       var part = note.part || fallbackPart || (lang === "ko" ? "통합 노트" : "Integrated notes");
-      var key = part + "\u0000" + (note.group || part);
-      if (!grouped.has(key)) grouped.set(key, { part: part, group: note.group || part, notes: [] });
-      grouped.get(key).notes.push(note);
+      var group = note.group || part;
+      var title = note.title;
+      if (lang !== "ko" && title === "최종 체크리스트") {
+        group = "Final trap-checking checklist";
+        title = "Final checklist";
+      }
+      var translatedNote = { part: part, group: group, title: title, lines: note.lines };
+      var key = part + "\u0000" + group;
+      if (!grouped.has(key)) grouped.set(key, { part: part, group: group, notes: [] });
+      grouped.get(key).notes.push(translatedNote);
     });
     var sections = [];
     grouped.forEach(function (section) {
