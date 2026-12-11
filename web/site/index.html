@@ -1348,9 +1348,17 @@ details.more .rowGrid{border-top:1px solid var(--border)}
    - questionField(q, "prompt"): q.prompt_ko / q.prompt_en 선택
 */
 var LANGS = ["ko", "en"];
+var LANG_DEFAULT_VERSION_RESTORE = "en-restore-20261211";
 var LANG = (function () {
   try {
     if (typeof localStorage !== "undefined") {
+      var brokenDefault = localStorage.getItem("dnd_tt1_lang_default_version") === "ko-default-20261211";
+      if (brokenDefault && localStorage.getItem("dnd_tt1_lang_default_restore") !== LANG_DEFAULT_VERSION_RESTORE) {
+        localStorage.setItem("dnd_tt1_lang", "en");
+        localStorage.setItem("dnd_tt1_lang_default_restore", LANG_DEFAULT_VERSION_RESTORE);
+        localStorage.removeItem("dnd_tt1_lang_default_version");
+        return "en";
+      }
       var v = localStorage.getItem("dnd_tt1_lang");
       if (LANGS.indexOf(v) !== -1) return v;
     }
