@@ -356,13 +356,14 @@
   }
   function deepLearningHtml(lang) {
     var ko = lang === "ko";
+    var sourcePath = "theory/deep-learning/dnd-1-2" + (ko ? ".md" : "-en.md");
     return pageHeader(lang) +
       '<section class="theoryHero deepLearningHero"><span class="theoryEyebrow">DEEP LEARNING · OPEN NOTES</span>' +
       '<h1>Deep Learning</h1><p>' + esc(ko
         ? "지도학습과 최적화의 기초에서 NumPy, CNN, RNN, Attention, Transformer까지 한 흐름으로 정리한 공개 학습 노트입니다. 큰 단원 안에서 필요한 작은 개념만 펼쳐 보세요."
         : "A public concept guide connecting supervised learning and optimization with NumPy, CNNs, RNNs, attention, and Transformers. Open only the small topic you need within each larger unit.") +
       '</p><div class="theoryHeroTags"><span>Foundations</span><span>NumPy</span><span>CNN</span><span>RNN</span><span>Attention</span><span>Transformer</span></div></section>' +
-      '<div class="deepLearningTools"><a href="theory/deep-learning/dnd-1-2.md" target="_blank" rel="noopener noreferrer">' +
+      '<div class="deepLearningTools"><a href="' + sourcePath + '" target="_blank" rel="noopener noreferrer">' +
       esc(ko ? "원문 Markdown 열기 ↗" : "Open original Markdown ↗") + '</a><span>' +
       esc(ko ? "기본은 모두 닫힘 · 한 행에 토글 2개" : "All notes start collapsed · two toggles per row") +
       '</span></div><div id="deepLearningNotes" class="deepLearningNotes" aria-live="polite">' +
@@ -494,7 +495,8 @@
   function loadDeepLearningNotes(host, lang) {
     var target = host && host.querySelector ? host.querySelector("#deepLearningNotes") : null;
     if (!target || typeof window.fetch !== "function") return;
-    window.fetch("theory/deep-learning/dnd-1-2.md", { cache: "no-store" })
+    var sourcePath = "theory/deep-learning/dnd-1-2" + (lang === "ko" ? ".md" : "-en.md");
+    window.fetch(sourcePath, { cache: "no-store" })
       .then(function (response) {
         if (!response.ok) throw new Error("HTTP " + response.status);
         return response.text();
