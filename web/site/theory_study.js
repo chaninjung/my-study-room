@@ -366,21 +366,7 @@
       '<div class="deepLearningTools"><a href="' + sourcePath + '" target="_blank" rel="noopener noreferrer">' +
       esc(ko ? "원문 Markdown 열기 ↗" : "Open original Markdown ↗") + '</a><span>' +
       esc(ko ? "기본은 모두 닫힘 · 토글은 한 줄에 하나씩 표시" : "All notes start collapsed · one toggle per row") +
-      '</span></div><details class="deepLearningAnimationLesson"><summary class="deepLearningAnimationSummary">' +
-      '<span class="deepLearningNoteNo">▶</span><span class="deepLearningAnimationTitle"><b>' +
-      esc(ko ? "움직이는 그림으로 배우는 Deep Learning" : "Animated Deep Learning Visual Guide") +
-      '</b><small>' + esc(ko
-        ? "46개 인터랙티브 데모 · 버튼·슬라이더·퀴즈 직접 조작"
-        : "46 interactive demos · control buttons, sliders, and quizzes") +
-      '</small></span><span class="theoryLessonToggle" aria-hidden="true"></span></summary>' +
-      '<div class="deepLearningAnimationBody"><div class="deepLearningAnimationTools"><a href="theory/deep-learning/DND_theory_animated.html" target="_blank" rel="noopener noreferrer">' +
-      esc(ko ? "새 탭에서 크게 보기 ↗" : "Open full-screen guide ↗") +
-      '</a><span>' + esc(ko
-        ? "열면 애니메이션이 시작됩니다. 원본 인터랙티브 문서는 한국어입니다."
-        : "Animations start when opened. The original interactive guide is in Korean.") +
-      '</span></div><iframe class="deepLearningAnimationFrame" data-deep-animation-src="theory/deep-learning/DND_theory_animated.html" title="' +
-      esc(ko ? "DND 이론 애니메이션" : "DND theory animations") + '"></iframe></div></details>' +
-      '<div id="deepLearningNotes" class="deepLearningNotes" aria-live="polite">' +
+      '</span></div><div id="deepLearningNotes" class="deepLearningNotes" aria-live="polite">' +
       '<p class="deepLearningLoading">' + esc(ko ? "Deep Learning 노트를 불러오는 중…" : "Loading Deep Learning notes…") +
       '</p></div></div>';
   }
@@ -485,6 +471,17 @@
   }
   function deepLearningNotesHtml(parsed, lang) {
     var grouped = new Map(), fallbackPart = "", count = 0;
+    var demoMap = [
+      ["paradigm"], ["onlytheta"], ["taskmatch", "msebce"], ["shape"], ["scaling", "outlier"],
+      ["convex"], ["normaleq"], ["polyfit"], ["earlystop", "g_param"],
+      ["linstack", "actfn"], ["dense"], ["minibatch"], ["backprop"],
+      ["npattr"], ["indexing"], ["broadcast"], ["viewcopy"], ["axis", "mask"],
+      ["maemse"], ["confusion"], ["augorder", "labelpres"], ["dropout"],
+      ["cnnparams"], ["convsize"], ["equiv"], ["flatten"],
+      ["vanish"], ["bn"], ["resnet"], ["transfer"],
+      ["rnn", "temp"], ["embed", "attn"], ["rnnvstf", "selfattn", "posenc", "ae"],
+      ["g_learn", "g_train"]
+    ];
     parsed.notes.forEach(function (note) {
       var part = note.part || fallbackPart || (lang === "ko" ? "통합 노트" : "Integrated notes");
       var group = note.group || part;
@@ -502,10 +499,22 @@
     grouped.forEach(function (section) {
       var body = section.notes.map(function (note) {
         count++;
+        var demos = demoMap[count - 1] || [];
+        var animation = demos.length
+          ? '<div class="deepLearningNoteAnimation"><div class="deepLearningNoteAnimationHead"><b>' +
+            (lang === "ko" ? "인터랙티브 애니메이션" : "Interactive animation") + '</b><span>' +
+            (lang === "ko" ? "토글을 열면 시작됩니다" : "Starts when this note opens") +
+            '</span></div><iframe class="deepLearningNoteAnimationFrame" data-deep-note-animation-src="' +
+            'theory/deep-learning/DND_theory_animated.html?demo=' + demos.join(",") + '" title="' +
+            esc(note.title + " animation") + '"></iframe><p class="deepLearningAnimationNotice">' +
+            (lang === "ko" ? "컨트롤과 설명은 원본 애니메이션의 한국어 표기를 그대로 사용합니다." :
+              "Controls and labels inside the original interactive visual guide are shown in Korean.") +
+            '</p></div>'
+          : "";
         return '<details class="deepLearningNote"><summary><span class="deepLearningNoteNo">' +
           String(count).padStart(2, "0") + '</span><span class="deepLearningNoteTitle">' +
           inlineDeepMarkdown(note.title) + '</span><span class="theoryLessonToggle" aria-hidden="true"></span></summary>' +
-          '<div class="deepLearningNoteBody">' + deepMarkdownToHtml(note.lines) + '</div></details>';
+          '<div class="deepLearningNoteBody">' + animation + deepMarkdownToHtml(note.lines) + '</div></details>';
       }).join("");
       sections.push('<section class="deepLearningGroup"><div class="deepLearningGroupHead"><span>' +
         esc(section.part) + '</span><h2>' + inlineDeepMarkdown(section.group) + '</h2></div>' +
@@ -524,6 +533,7 @@
       })
       .then(function (markdown) {
         target.innerHTML = deepLearningNotesHtml(parseDeepLearningMarkdown(markdown), lang);
+        startDeepLearningNoteAnimations(target);
         if (typeof window.__typesetQuestionMath === "function") window.__typesetQuestionMath();
       })
       .catch(function () {
@@ -532,14 +542,16 @@
           : "The public notes could not be loaded. Use the original Markdown link above.") + '</p>';
       });
   }
-  function startDeepLearningAnimation(host) {
-    var lesson = host && host.querySelector ? host.querySelector(".deepLearningAnimationLesson") : null;
-    var frame = lesson && lesson.querySelector ? lesson.querySelector(".deepLearningAnimationFrame") : null;
-    if (!lesson || !frame) return;
-    lesson.addEventListener("toggle", function () {
-      if (lesson.open && !frame.getAttribute("src")) {
-        frame.setAttribute("src", frame.getAttribute("data-deep-animation-src"));
-      }
+  function startDeepLearningNoteAnimations(host) {
+    if (!host || !host.querySelectorAll) return;
+    host.querySelectorAll(".deepLearningNote").forEach(function (note) {
+      var frame = note.querySelector(".deepLearningNoteAnimationFrame");
+      if (!frame) return;
+      note.addEventListener("toggle", function () {
+        if (note.open && !frame.getAttribute("src")) {
+          frame.setAttribute("src", frame.getAttribute("data-deep-note-animation-src"));
+        }
+      });
     });
   }
   function stop() {
@@ -881,7 +893,6 @@
     if (category.id === "ai") startAnimation(host);
     if (category.id === "data-science") startDocumentFrames(host);
     if (category.id === "deep-learning") {
-      startDeepLearningAnimation(host);
       loadDeepLearningNotes(host, lang);
     }
   }

@@ -63,6 +63,10 @@ th{background:#1a2338}
 .chip .pick button{font:inherit;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--cyan);background:#0f1630;color:var(--text);cursor:pointer}
 .gmsg{padding:6px 10px 10px;font-size:14px;color:#cfd6ea;min-height:30px}
 footer{margin-top:80px;color:var(--dim);font-size:13px;text-align:center}
+.embedded-demo-mode .wrap{max-width:900px;padding:12px}
+.embedded-demo-mode .embedded-demo-note{display:inline-flex;margin-bottom:4px;padding:4px 9px;border:1px solid #33405f;border-radius:999px;color:var(--cyan);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.embedded-demo-mode h3{margin-top:18px}
+.embedded-demo-mode .demo{margin-bottom:18px}
 </style>
 </head>
 <body>
@@ -1094,5 +1098,28 @@ D.g_train=el=>game(el,[['훈련만','훈련 때만 하는 것'],['추론','추�
 ['데이터 증강',0,'훈련 세트에만.'],['뉴런 무작위로 끄기 (드롭아웃)',0,'추론 땐 끔.'],['BN 미니배치 μ_B, σ²_B 계산',0,'추론 땐 이동평균 사용.'],['BN 이동평균 업데이트',0,'훈련 중에만 누적.'],['역전파로 가중치 갱신',0,'추론은 순전파만.'],
 ['원본 테스트 데이터 그대로 사용',1,'증강 X.'],['드롭아웃 OFF (model.eval())',1,'모든 뉴런 사용.'],['BN이 이동평균으로 정규화',1,'배치 1개여도 결정론적.'],['자기회귀로 토큰 순차 생성 (업데이트 없음)',1,'생성은 추론 과정.']]);
 
-document.querySelectorAll('.demo').forEach(el=>{const f=D[el.dataset.d];if(f){try{f(el)}catch(e){console.error(el.dataset.d,e)}}else console.warn('no demo',el.dataset.d)});
+const requestedDemos=new Set(new URLSearchParams(location.search).getAll('demo').flatMap(value=>value.split(',')).filter(Boolean));
+if(requestedDemos.size){
+  document.body.classList.add('embedded-demo-mode');
+  const wrap=document.querySelector('.wrap');
+  const groups=[];
+  wrap.querySelectorAll('h3').forEach(title=>{
+    const nodes=[], demos=[];
+    let cursor=title;
+    while(cursor){
+      nodes.push(cursor);
+      if(cursor.classList&&cursor.classList.contains('demo'))demos.push(cursor.dataset.d);
+      cursor=cursor.nextElementSibling;
+      if(cursor&&cursor.tagName==='H3')break;
+    }
+    if(demos.some(id=>requestedDemos.has(id)))groups.push(nodes);
+  });
+  wrap.innerHTML='<div class="embedded-demo-note">Interactive visual study</div>';
+  groups.forEach(nodes=>nodes.forEach(node=>wrap.appendChild(node.cloneNode(true))));
+}
+document.querySelectorAll('.demo').forEach(el=>{
+  if(requestedDemos.size&&!requestedDemos.has(el.dataset.d))return;
+  const f=D[el.dataset.d];
+  if(f){try{f(el)}catch(e){console.error(el.dataset.d,e)}}else console.warn('no demo',el.dataset.d);
+});
 </script></body></html>
