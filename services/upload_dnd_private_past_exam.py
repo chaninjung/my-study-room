@@ -63,7 +63,7 @@ def main() -> int:
     try:
         existing = request_json(object_url, service_key) or {}
     except HTTPError as error:
-        if error.code != 404:
+        if error.code not in {400, 404}:
             raise
     personal = existing.get("personal")
     if not isinstance(personal, dict):
