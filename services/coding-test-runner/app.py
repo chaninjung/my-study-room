@@ -504,7 +504,7 @@ async def save_personal_exam_overlay(
     authorization: str | None = Header(default=None),
 ) -> dict[str, bool]:
     user = require_user(authorization)
-    if course not in {"hungarian", "ids"}:
+    if course not in {"dnd", "hungarian", "ids"}:
         raise HTTPException(status_code=404, detail="Personal overlays are not available for this course.")
     if not user:
         raise HTTPException(status_code=503, detail="Personal exam storage is not configured.")

@@ -26,11 +26,14 @@ on:
       - "services/parse_theory_test2.js"
       - "services/parse_theory_test2_extra.js"
       - "services/parse_theory_test2_lecture12.js"
+      - "services/parse_dnd_theory_test2_merged_practice.js"
+      - "services/upload_dnd_private_past_exam.py"
       - "services/parse_pai_practice_exam.js"
       - "services/parse_pai_extra_questions.js"
       - "services/private/theory_test2_practice_mcq.md.enc"
       - "services/private/theory_test2_extra_mcq_L7-L11.md.enc"
       - "services/private/theory_test2_lecture12_practice_mcq.md.enc"
+      - "services/private/dnd_theory_test2_merged_practice.enc"
       - "services/private/PAI_practice_exam.md.enc"
       - "services/private/PAI_extra_questions.md.enc"
       - "services/private/hungarian_exam_prep.js.enc"
@@ -151,5 +154,37 @@ jobs:
             -out "$RUNNER_TEMP/private-exams/hungarian_exam_prep.js"
           echo "HUNGARIAN_EXAM_PREP_SOURCE_PATH=$RUNNER_TEMP/private-exams/hungarian_exam_prep.js" >> "$GITHUB_ENV"
 
+      - name: Decrypt private DND past Theory test 2
+        env:
+          DND_PRIVATE_PAST_EXAM_AES_KEY: ${{ secrets.DND_PRIVATE_PAST_EXAM_AES_KEY }}
+        run: |
+          node <<'NODE'
+          const fs = require("fs");
+          const crypto = require("crypto");
+          const envelope = JSON.parse(fs.readFileSync(
+            "services/private/dnd_theory_test2_merged_practice.enc",
+            "utf8"
+          ));
+          const decipher = crypto.createDecipheriv(
+            "aes-256-gcm",
+            Buffer.from(process.env.DND_PRIVATE_PAST_EXAM_AES_KEY, "base64"),
+            Buffer.from(envelope.iv, "base64")
+          );
+          decipher.setAuthTag(Buffer.from(envelope.tag, "base64"));
+          const plaintext = Buffer.concat([
+            decipher.update(Buffer.from(envelope.data, "base64")),
+            decipher.final()
+          ]);
+          fs.writeFileSync(
+            process.env.RUNNER_TEMP + "/private-exams/dnd-t2-merged-overlay.json",
+            plaintext
+          );
+          NODE
+
       - name: Upload private exam JSON
         run: python services/migrate_exam_assets.py
+
+      - name: Upload private DND past exam for its owner
+        env:
+          DND_PRIVATE_USER_ID: ${{ secrets.DND_PRIVATE_USER_ID }}
+        run: python services/upload_dnd_private_past_exam.py "$RUNNER_TEMP/private-exams/dnd-t2-merged-overlay.json"

@@ -4310,6 +4310,10 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     if (courseId === "dnd") {
       window.__QUESTION_DATA__ = payload.questions || null;
       window.__MOCK_DATA__ = payload.mocks || null;
+      window.__DND_PERSONAL_EXAM_PAPERS__ =
+        payload.personal && Array.isArray(payload.personal.actualExamPapers)
+          ? payload.personal.actualExamPapers
+          : [];
     } else if (courseId === "ids") {
       window.__IDS_QUESTION_DATA__ = payload.questions || null;
       window.__IDS_SHORT_ANSWERS__ = payload.short_answers || null;
@@ -6653,6 +6657,26 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
             (LANG === "ko" ? "시험 시작" : "Start test") + "</button></div>";
         }).join("") + '</div></div>'
       : "";
+    const dndPersonalExamPapers = currentCourse().course.id === "dnd" && sc === "t2" &&
+      Array.isArray(window.__DND_PERSONAL_EXAM_PAPERS__) &&
+      window.__DND_PERSONAL_EXAM_PAPERS__.length
+      ? '<div class="panel" style="margin-bottom:16px"><div class="panelHead">' +
+        (LANG === "ko" ? "과거 Theory Test 2 · 나만 보기" : "Past Theory Test 2 · Private") +
+        '</div><div class="panelBody">' +
+        '<div class="muted" style="margin-bottom:12px">' +
+        (LANG === "ko"
+          ? "현재 로그인한 본인 계정에만 제공되는 과거 시험 연습지입니다."
+          : "This past-exam practice paper is available only to your signed-in account.") +
+        '</div>' +
+        window.__DND_PERSONAL_EXAM_PAPERS__.map(function (paper, index) {
+          return '<div class="rowGrid" style="margin-top:10px"><span class="name">' +
+            esc(paper.title || ("Private DND exam " + (index + 1))) + '</span><span class="muted">' +
+            (Array.isArray(paper.questions) ? paper.questions.length : 0) +
+            " questions · " + (paper.minutes || 35) + ' min</span><span class="grow"></span>' +
+            '<button class="btn sm primary" data-personal-dndexam="' + index + '">' +
+            (LANG === "ko" ? "연습 시작" : "Start practice") + "</button></div>";
+        }).join("") + "</div></div>"
+      : "";
     const sm = splitMocks();
     const mockBody = MOCKS
       ? sm.finalSet.map(function (m, i) { return mockRowHtml(m, i); }).join("") +
@@ -6722,6 +6746,7 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     app.innerHTML = headPanel + secBar + secNote + scopeLine +
       '<div class="examWrap homeWrap">' +
       "<div>" +
+      dndPersonalExamPapers +
       personalExamPapers +
       idsTests +
       theory2LecturePanel +
@@ -6746,7 +6771,12 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     });
     document.querySelectorAll("[data-personal-idsexam]").forEach(function (b) {
       b.onclick = function () {
-        startPersonalIdsExam(parseInt(b.getAttribute("data-personal-idsexam"), 10));
+        startPersonalExam(parseInt(b.getAttribute("data-personal-idsexam"), 10), "ids");
+      };
+    });
+    document.querySelectorAll("[data-personal-dndexam]").forEach(function (b) {
+      b.onclick = function () {
+        startPersonalExam(parseInt(b.getAttribute("data-personal-dndexam"), 10), "dnd");
       };
     });
     el("mRand").onclick = function () { startRandom(); };
@@ -7228,8 +7258,10 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
     renderQuiz();
   }
 
-  function startPersonalIdsExam(index) {
-    const papers = window.__IDS_PERSONAL_EXAM_PAPERS__;
+  function startPersonalExam(index, courseId) {
+    const papers = courseId === "dnd"
+      ? window.__DND_PERSONAL_EXAM_PAPERS__
+      : window.__IDS_PERSONAL_EXAM_PAPERS__;
     const paper = Array.isArray(papers) ? papers[index] : null;
     if (!paper || !Array.isArray(paper.questions) || !paper.questions.length) {
       alert(LANG === "ko" ? "개인 시험 문제를 불러오지 못했습니다." : "The private exam could not be loaded.");
