@@ -1480,18 +1480,18 @@ var I18N2 = {
   /* ---------- 홈: 응시 방법 안내문 ---------- */
   "home.howto.body": {
     ko: "1. 모의고사 세트의 <b>시작</b>을 누르면 %s분 타이머가 시작됩니다.<br>" +
-        "2. 보기를 클릭하거나 <b>1~5</b> 키로 선택합니다. (여러 개 선택 가능)<br>" +
+        "2. 보기를 클릭하거나 <b>1~9</b> 키로 선택합니다. (여러 개 선택 가능)<br>" +
         "3. <b>저장 후 다음</b> 또는 <b>Enter</b> 로 다음 문항, <b>&larr;/&rarr;</b> 로 이동합니다.<br>" +
         "4. <b>검토 표시</b> / <b>북마크</b> 로 나중에 볼 문항을 표시합니다.<br>" +
         "5. 오른쪽 <b>제출 및 검토</b> 를 누르면 채점되고 문항별 해설이 표시됩니다.<br>" +
-        "6. 확실히 참인 보기만 골라도 실수 1개 = 0.5점이 보장됩니다.<br>" +
+        "6. 실수 1개는 0.5점이지만, DND 이론 시험에서 무응답은 0점입니다.<br>" +
         "7. <b>보기 순서는 고정</b>입니다 — 해설의 <b>(A 참)</b> 같은 표시가 실제 보기 문자와 항상 일치합니다.",
     en: "1. Press <b>Start</b> on a mock set and the %s-minute timer begins.<br>" +
-        "2. Click an option or press <b>1-5</b> to select it. (multiple choices allowed)<br>" +
+        "2. Click an option or press <b>1-9</b> to select it. (multiple choices allowed)<br>" +
         "3. <b>Save &amp; Next</b> or <b>Enter</b> moves forward, <b>&larr;/&rarr;</b> moves around.<br>" +
         "4. Use <b>Mark for review</b> / <b>Bookmark</b> to flag questions to revisit.<br>" +
         "5. Press <b>Submit &amp; Review</b> in the right panel to score and see the explanations.<br>" +
-        "6. Selecting only the options you are sure about still earns 0.5 for one mistake.<br>" +
+        "6. One mistake scores 0.5, but a blank DND theory answer scores 0.<br>" +
         "7. <b>Option order is fixed</b> — labels such as <b>(A true)</b> in the explanation always match the options you see."
   },
 
@@ -1669,28 +1669,28 @@ var I18N2 = {
   "quiz.about":             { ko: "시험 안내", en: "Exam info" },
   "quiz.instr":             { ko: "응시 요령", en: "Instructions" },
   "quiz.answeredOf":        { ko: "응답 %s / %s", en: "Answered %s / %s" },
-  "quiz.halfNote":          { ko: "확실히 참인 보기만 골라도 실수 1개 = 0.5점",
-                              en: "One mistake still scores 0.5 — pick only what you are sure about" },
+  "quiz.halfNote":          { ko: "실수 1개 = 0.5점 · DND 무응답 = 0점",
+                              en: "One mistake still scores 0.5 — pick only what you are sure about · DND blank = 0" },
   "quiz.about.body": {
     ko: "시험 안내\n\n· 문항 수: %s문항\n· 제한 시간: %s\n· 통과 기준: %s점\n" +
-        "· 채점: 완전 일치 1.0점 / 실수 1개 0.5점 / 실수 2개 이상 0점\n" +
+        "· 채점: 완전 일치 1.0점 / 실수 1개 0.5점 / 실수 2개 이상 또는 무응답 0점\n" +
         "· 보기 중 참인 것이 최소 1개, 여러 개일 수 있습니다.",
     en: "Exam info\n\n- Questions: %s\n- Time limit: %s\n- Pass mark: %s\n" +
-        "- Grading: exact match 1.0 / one mistake 0.5 / two or more mistakes 0\n" +
+        "- Grading: exact match 1.0 / one mistake 0.5 / two or more mistakes or a blank answer 0\n" +
         "- At least one option is correct, and there may be several."
   },
   "quiz.instr.body": {
-    ko: "응시 요령\n\n1. 보기를 클릭하거나 1~5 키로 선택합니다.\n2. 확실히 참인 보기만 골라도 실수 1개 = 0.5점입니다.\n" +
+    ko: "응시 요령\n\n1. 보기를 클릭하거나 1~9 키로 선택합니다.\n2. DND 이론 시험은 실수 1개 0.5점이지만, 아무 보기도 선택하지 않으면 0점입니다.\n" +
         "3. 검토 표시 / 북마크로 나중에 볼 문항을 표시하세요.\n4. Enter = 저장 후 다음, &larr;/&rarr; = 이동, F = 검토 표시, B = 북마크\n" +
         "5. 시간이 종료되면 자동 제출됩니다.",
-    en: "Instructions\n\n1. Click an option or press 1-5 to select it.\n2. One mistake still scores 0.5.\n" +
+    en: "Instructions\n\n1. Click an option or press 1-9 to select it.\n2. One mistake scores 0.5 in DND, but a blank answer scores 0.\n" +
         "3. Use Mark for review / Bookmark to flag questions to revisit.\n4. Enter = save & next, Left/Right = move, F = mark, B = bookmark\n" +
         "5. The test is submitted automatically when the time runs out."
   },
   "quiz.confirmSubmit": { ko: "제출할까요?", en: "Submit now?" },
   "quiz.confirmBlank": {
-    ko: "아직 응답하지 않은 문항이 %s개 있습니다.\n(교수님 규칙상 빈 문항도 '참인 보기를 놓친 실수'로 계산됩니다: 참 1개 문항은 0.5점, 참 2개 이상이면 0점)\n\n제출할까요?",
-    en: "%s question(s) are still unanswered.\n(Under the grading rule a blank answer counts as a missed correct option: 0.5 for a 1-answer question, 0 for 2 or more.)\n\nSubmit now?"
+    ko: "아직 응답하지 않은 문항이 %s개 있습니다.\n(DND 이론 시험에서는 아무 보기도 선택하지 않은 문항은 무조건 0점입니다.)\n\n제출할까요?",
+    en: "%s question(s) are still unanswered.\n(In DND theory tests, a blank answer always scores 0.)\n\nSubmit now?"
   }
 };
 var I18N3 = {
@@ -1871,7 +1871,7 @@ var I18N3 = {
   "cd.guide.h5d":     { ko: "단어 411 + 핵심 문장", en: "411 terms + key sentences" },
   "cd.guide.tips":    { ko: "시험 팁", en: "Exam tips" },
   "cd.guide.t1":   { ko: "실전 모의고사는 15문항·45분·통과 7.5점 (50%, NumPy 6 + 이론 9)", en: "Mock exams are 15 questions · 45 min · pass 7.5 (50%, 6 NumPy + 9 theory)" },
-  "cd.guide.t2":      { ko: "채점: 정답 조합과 완전히 일치 = 1.0점, 한 개 틀림 = 0.5점, 두 개 이상 틀림 = 0점", en: "Grading: exact match = 1.0, one mistake = 0.5, two or more = 0" },
+  "cd.guide.t2":      { ko: "채점: 완전 일치 = 1.0점, 실수 1개 = 0.5점, 실수 2개 이상 또는 무응답 = 0점", en: "Grading: exact match = 1.0, one mistake = 0.5, two or more mistakes or a blank answer = 0" },
   "cd.guide.t3":      { ko: "보기 순서는 고정입니다 (해설의 A/B/C 표시와 일치) — 끝나기 전엔 해설을 보지 마세요", en: "Option order is fixed (matches the A/B/C labels in the explanations) — don't peek at explanations before finishing" },
   "cd.guide.t4":      { ko: "시간 제한 없이 풀고 싶으면 개요에서 '타이머 끄기'를 켜면 됩니다", en: "Prefer no time limit? Turn on 'timer off' in the Overview" },
   "cd.guide.goto":    { ko: "바로 가기", en: "Quick links" },
@@ -2490,10 +2490,14 @@ const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 function letterAt(i) { return LETTERS[i]; }
 
-/* 채점: 정답 완전 일치 1.0 / 실수 1개 0.5 / 실수 2개 이상 0.0
+/* DND 채점: 정답 완전 일치 1.0 / 실수 1개 0.5 / 실수 2개 이상 또는 무응답 0.0
    실수 = (참인데 선택 안 함) 1개 + (거짓인데 선택함) 1개 */
 function gradeAnswer(q, selected) {
   const sel = new Set(selected || []);
+  if (q && q.course === "dnd" && sel.size === 0) {
+    const missed = Array.isArray(q.correct) ? q.correct.length : 0;
+    return { score: 0.0, mistakes: missed, missed: missed, extra: 0 };
+  }
   let missed = 0, extra = 0;
   q.correct.forEach(function (c) { if (!sel.has(c)) missed++; });
   sel.forEach(function (s) { if (q.correct.indexOf(s) === -1) extra++; });
@@ -4528,6 +4532,10 @@ if (typeof window !== "undefined") window.SyncCore = SyncCore;
 
   function newSession(questions, cfg) {
     const qs = buildSession(questions, cfg);
+    const courseId = currentCourse().course.id;
+    qs.forEach(function (question) {
+      if (!question.course) question.course = courseId;
+    });
     /* 타이머 끄기 설정이 켜져 있으면 모의고사·실전 모드도 시간 제한 없이 진행한다 */
     const timed = (cfg.timed !== false) && !timerOffPref();
     S = {
