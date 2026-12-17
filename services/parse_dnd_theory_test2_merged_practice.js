@@ -71,13 +71,13 @@ function parse(markdown) {
     throw new Error(`Expected 12 questions, parsed ${questions.length}.`);
   }
   const optionCount = questions.reduce((sum, question) => sum + question.options.length, 0);
-  if (optionCount !== 82) {
-    throw new Error(`Expected 82 options, parsed ${optionCount}.`);
+  if (optionCount !== 90) {
+    throw new Error(`Expected 90 options, parsed ${optionCount}.`);
   }
   return {
     id: "dnd-t2-merged-2026-05-12",
     title: "DND Theory Test 2 — Merged Practice Exam (12 May 2026)",
-    body: "Private merged practice built from three versions of the previous Theory test 2. Twelve questions and all 82 unique option statements are included.",
+    body: "Private merged practice built from three versions of the previous Theory test 2. Twelve questions and all 90 unique option statements are included.",
     minutes: 35,
     questions
   };

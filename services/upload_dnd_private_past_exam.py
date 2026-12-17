@@ -56,6 +56,9 @@ def main() -> int:
         raise RuntimeError("The private DND overlay must contain exactly one exam paper.")
     if not isinstance(papers[0].get("questions"), list) or len(papers[0]["questions"]) != 12:
         raise RuntimeError("The private DND past exam must contain exactly 12 questions.")
+    option_count = sum(len(question.get("options", [])) for question in papers[0]["questions"])
+    if option_count != 90:
+        raise RuntimeError(f"The private DND past exam must contain exactly 90 options, got {option_count}.")
     user_id = select_owner_user(base_url, service_key)
     object_path = f"user-overlays/{user_id}/dnd.json"
     object_url = f"{base_url}/storage/v1/object/{BUCKET}/{quote(object_path, safe='/')}"
