@@ -173,6 +173,21 @@ def build_pai_priority_exam(questions: list) -> dict:
         "PAI-S-46",
         "PAI-S-47",
         "PAI-S-48",
+        "PAI-S-02",
+        "PAI-S-03",
+        "PAI-S-04",
+        "PAI-S-05",
+        "PAI-S-06",
+        "PAI-S-09",
+        "PAI-S-10",
+        "PAI-S-15",
+        "PAI-S-16",
+        "PAI-S-17",
+        "PAI-S-18",
+        "PAI-S-19",
+        "PAI-S-20",
+        "PAI-S-21",
+        "PAI-S-22",
     ]
     by_id = {item["id"]: item for item in questions}
     missing = [source_id for source_id in source_ids if source_id not in by_id]
@@ -196,12 +211,12 @@ def build_pai_priority_exam(questions: list) -> dict:
         "questions": priority_questions,
         "mock": {
             "id": "pai-priority-wrong-answers",
-            "label": "개인 오답 주요문제 시험지 (31문항)",
-            "label_en": "Personal wrong-answer priority exam (31 questions)",
+            "label": "개인 오답 주요문제 시험지 (46문항)",
+            "label_en": "Personal wrong-answer priority exam (46 questions)",
             "scope": "all",
             "kind": "extra",
-            "minutes": 30,
-            "pass": 19,
+            "minutes": 60,
+            "pass": 28,
             "questions": [item["id"] for item in priority_questions],
         },
     }
