@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -140,7 +141,35 @@ def extract_pai_extra_questions(source: Path) -> dict:
     return json.loads(result.stdout.decode("utf-8"))
 
 
-def build_pai_priority_exam(questions: list) -> dict:
+def parse_pai_priority_source(markdown: str) -> list:
+    pattern = re.compile(
+        r"^### (\d+)\.\s+([^\n]+)\n([\s\S]*?)(?=^### \d+\.|^## Part|\Z)",
+        re.MULTILINE,
+    )
+    questions = []
+    for match in pattern.finditer(markdown):
+        number = int(match.group(1))
+        block = match.group(3)
+        options = re.findall(
+            r"^\* \*\*[A-Da-d]\)\*\* (.+)$", block, re.MULTILINE
+        )
+        if len(options) != 4:
+            raise RuntimeError(
+                f"PAI priority question {number} has {len(options)} options."
+            )
+        questions.append({
+            "number": number,
+            "prompt": match.group(2).strip(),
+            "options": [option.strip() for option in options],
+        })
+    questions.sort(key=lambda item: item["number"])
+    expected_numbers = list(range(1, len(questions) + 1))
+    if [item["number"] for item in questions] != expected_numbers:
+        raise RuntimeError("PAI priority question numbering is not continuous.")
+    return questions
+
+
+def build_pai_priority_exam(questions: list, markdown: str) -> dict:
     source_ids = [
         "PAI-ML-30",
         "PAI-ML-31",
@@ -189,14 +218,27 @@ def build_pai_priority_exam(questions: list) -> dict:
         "PAI-S-21",
         "PAI-S-22",
     ]
+    full_ids = [
+        source_id.replace("PAI-ML-", "PAI-FULL-S-ML-").replace(
+            "PAI-S-", "PAI-FULL-S-S-"
+        )
+        for source_id in source_ids
+    ]
     by_id = {item["id"]: item for item in questions}
-    missing = [source_id for source_id in source_ids if source_id not in by_id]
+    missing = [source_id for source_id in full_ids if source_id not in by_id]
     if missing:
         raise RuntimeError(
             "PAI priority exam source questions are missing: " + ", ".join(missing)
         )
+    exact_questions = parse_pai_priority_source(markdown)
+    if len(exact_questions) != len(source_ids):
+        raise RuntimeError(
+            f"PAI priority source expected {len(source_ids)} questions, "
+            f"found {len(exact_questions)}."
+        )
     priority_questions = []
-    for index, source_id in enumerate(source_ids, start=1):
+    for index, source_id in enumerate(full_ids, start=1):
+        exact = exact_questions[index - 1]
         priority_questions.append({
             **by_id[source_id],
             "id": f"PAI-PRIORITY-{index:02d}",
@@ -206,6 +248,11 @@ def build_pai_priority_exam(questions: list) -> dict:
             "tier": "A",
             "source": "pai-personal-wrong-answers-v1",
             "mockOnly": True,
+            "prompt": exact["prompt"],
+            "prompt_en": exact["prompt"],
+            "pdfPrompt": exact["prompt"],
+            "options": exact["options"],
+            "options_en": exact["options"],
         })
     return {
         "questions": priority_questions,
@@ -415,7 +462,13 @@ def main() -> int:
     if not pai_extra_source:
         raise RuntimeError("PAI_EXTRA_QUESTIONS_SOURCE_PATH is not set.")
     pai_extra = extract_pai_extra_questions(Path(pai_extra_source).resolve())
-    pai_priority = build_pai_priority_exam(assets["pai"]["questions"]["questions"])
+    pai_priority_source = os.getenv("PAI_PRIORITY_EXAM_SOURCE_PATH", "").strip()
+    if not pai_priority_source:
+        raise RuntimeError("PAI_PRIORITY_EXAM_SOURCE_PATH is not set.")
+    pai_priority = build_pai_priority_exam(
+        pai_practice["questions"],
+        Path(pai_priority_source).resolve().read_text(encoding="utf-8"),
+    )
     assets["pai"]["questions"]["questions"] = [
         item
         for item in assets["pai"]["questions"]["questions"]

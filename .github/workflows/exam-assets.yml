@@ -134,6 +134,16 @@ jobs:
             -out "$RUNNER_TEMP/private-exams/PAI_practice_exam.md"
           echo "PAI_PRACTICE_EXAM_SOURCE_PATH=$RUNNER_TEMP/private-exams/PAI_practice_exam.md" >> "$GITHUB_ENV"
 
+      - name: Decrypt personal PAI priority exam
+        env:
+          PAI_PRIORITY_EXAM_AES_KEY: ${{ secrets.PAI_PRIORITY_EXAM_AES_KEY }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 \
+            -pass env:PAI_PRIORITY_EXAM_AES_KEY \
+            -in services/private/pai_priority_exam.md.enc \
+            -out "$RUNNER_TEMP/private-exams/pai_priority_exam.md"
+          echo "PAI_PRIORITY_EXAM_SOURCE_PATH=$RUNNER_TEMP/private-exams/pai_priority_exam.md" >> "$GITHUB_ENV"
+
       - name: Decrypt AI-generated PAI lecture review
         env:
           PAI_EXTRA_QUESTIONS_AES_KEY: ${{ secrets.PAI_EXTRA_QUESTIONS_AES_KEY }}
