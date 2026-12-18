@@ -140,6 +140,57 @@ def extract_pai_extra_questions(source: Path) -> dict:
     return json.loads(result.stdout.decode("utf-8"))
 
 
+def build_pai_priority_exam(questions: list) -> dict:
+    source_ids = [
+        "PAI-ML-30",
+        "PAI-ML-31",
+        "PAI-ML-32",
+        "PAI-ML-32",
+        "PAI-ML-33",
+        "PAI-ML-34",
+        "PAI-ML-36",
+        "PAI-ML-39",
+        "PAI-S-53",
+        "PAI-S-54",
+        "PAI-S-55",
+        "PAI-S-56",
+        "PAI-S-58",
+        "PAI-S-64",
+        "PAI-S-66",
+    ]
+    by_id = {item["id"]: item for item in questions}
+    missing = [source_id for source_id in source_ids if source_id not in by_id]
+    if missing:
+        raise RuntimeError(
+            "PAI priority exam source questions are missing: " + ", ".join(missing)
+        )
+    priority_questions = []
+    for index, source_id in enumerate(source_ids, start=1):
+        priority_questions.append({
+            **by_id[source_id],
+            "id": f"PAI-PRIORITY-{index:02d}",
+            "scope": "pai-priority",
+            "sourceNumber": index,
+            "group": "pai-priority-wrong-answers",
+            "tier": "A",
+            "source": "pai-personal-wrong-answers-v1",
+            "mockOnly": True,
+        })
+    return {
+        "questions": priority_questions,
+        "mock": {
+            "id": "pai-priority-wrong-answers",
+            "label": "개인 오답 주요문제 시험지 (15문항)",
+            "label_en": "Personal wrong-answer priority exam (15 questions)",
+            "scope": "all",
+            "kind": "extra",
+            "minutes": 30,
+            "pass": 9,
+            "questions": [item["id"] for item in priority_questions],
+        },
+    }
+
+
 def sanitize_hungarian_payload(payload: dict) -> dict:
     replacements = (
         ("A nevem Chanin. / Chanin vagyok.", "A nevem Shanel."),
@@ -333,22 +384,28 @@ def main() -> int:
     if not pai_extra_source:
         raise RuntimeError("PAI_EXTRA_QUESTIONS_SOURCE_PATH is not set.")
     pai_extra = extract_pai_extra_questions(Path(pai_extra_source).resolve())
+    pai_priority = build_pai_priority_exam(assets["pai"]["questions"]["questions"])
     assets["pai"]["questions"]["questions"] = [
         item
         for item in assets["pai"]["questions"]["questions"]
         if item.get("source") != "pai-practice-exam-markdown"
         and item.get("source") != "pai-ai-generated-lecture-extra"
-    ] + pai_practice["questions"] + pai_extra["questions"]
+        and item.get("source") != "pai-personal-wrong-answers-v1"
+    ] + pai_practice["questions"] + pai_extra["questions"] + pai_priority["questions"]
     assets["pai"]["mocks"]["mocks"] = (
         [pai_practice["mock"]]
         + pai_practice["topicMocks"]
         + [pai_extra["mock"]]
+        + [pai_priority["mock"]]
     )
     assets["pai"]["questions"]["meta"]["full_practice_questions"] = len(
         pai_practice["questions"]
     )
     assets["pai"]["questions"]["meta"]["lecture_extra_questions"] = len(
         pai_extra["questions"]
+    )
+    assets["pai"]["questions"]["meta"]["priority_wrong_answer_questions"] = len(
+        pai_priority["questions"]
     )
     theory_test2_source = os.getenv("THEORY_TEST2_SOURCE_PATH", "").strip()
     theory_test2_extra_source = os.getenv("THEORY_TEST2_EXTRA_SOURCE_PATH", "").strip()
